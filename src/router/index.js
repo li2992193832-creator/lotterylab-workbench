@@ -66,16 +66,6 @@ const routes = [
   { path: '/vault', redirect: '/schemes' },
   { path: '/check', redirect: '/dashboard' },
 
-  // 已下线：会员 / 命理 / 足球 / 神谕 / 幸运诱导等
-  { path: '/oracle', redirect: '/dashboard' },
-  { path: '/football', redirect: '/dashboard' },
-  { path: '/member', redirect: '/dashboard' },
-  { path: '/fortune', redirect: '/dashboard' },
-  { path: '/profile', redirect: '/dashboard' },
-  { path: '/lucky', redirect: '/dashboard' },
-  { path: '/birthday', redirect: '/dashboard' },
-  { path: '/home', redirect: '/dashboard' },
-
   { path: '/:pathMatch(.*)*', name: 'notfound', component: () => import('@/views/NotFoundView.vue'), meta: { title: '页面不存在' } }
 ]
 

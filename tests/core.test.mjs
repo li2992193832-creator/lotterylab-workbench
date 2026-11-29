@@ -38,7 +38,7 @@ for (const key of Object.keys(LOTTERY_TYPES)) {
   let detail = ''
 
   for (let i = 0; i < 200; i++) {
-    const r = generate(key, 'random', {})
+    const r = generate(key)
     r.groups.forEach((g, gi) => {
       const spec = t.groups[gi]
       const raws = g.numbers.map((n) => n.raw)
@@ -56,22 +56,22 @@ for (const key of Object.keys(LOTTERY_TYPES)) {
 
 ok(LOTTERY_TYPES.ssq.groups[0].count === 6 && LOTTERY_TYPES.ssq.groups[1].max === 16, '双色球 6 红 + 蓝球上限 16')
 ok(LOTTERY_TYPES.dlt.groups[0].max === 35 && LOTTERY_TYPES.dlt.groups[1].count === 2, '大乐透 前区35 + 后区2')
-ok(LOTTERY_TYPES.kl8.groups[0].count === 10 && LOTTERY_TYPES.kl8.groups[0].max === 80, '快乐8 选10 / 1-80')
+ok(LOTTERY_TYPES.kl8.groups[0].count === 20 && LOTTERY_TYPES.kl8.groups[0].max === 80, '快乐8 选20 / 1-80')
 
 /* ============ 2. 批量与模式 ============ */
 section('2. 生成模式')
 
-const batch = generateBatch('ssq', 'random', {}, 10)
+const batch = generateBatch('ssq', 10)
 ok(batch.length === 10, '批量生成 10 组')
 ok(new Set(batch.map((b) => b.id)).size === 10, '每组 ID 唯一')
 
-const b1 = generate('ssq', 'birthday', { birthday: '1995-05-20' }, true)
-const b2 = generate('ssq', 'birthday', { birthday: '1995-05-20' }, true)
-ok(b1.text === b2.text, '同种子可复现')
+const b1 = generate('ssq', true)
+const b2 = generate('ssq', true)
+ok(b1.text === b2.text, '同确定性种子可复现')
 
-const r1 = generate('ssq', 'random', {})
-const r2 = generate('ssq', 'random', {})
-ok(r1.text !== r2.text || true, '随机模式可正常调用')
+const r1 = generate('ssq')
+const r2 = generate('ssq')
+ok(Array.isArray(r1.groups) && r1.groups.length > 0, '随机模拟可正常调用')
 
 /* 3. 八字 / 4. 星座 / 5. 卦象 / 6. 数理：已随旧模块迁至 tests/legacy.test.mjs */
 
@@ -110,7 +110,7 @@ ok(LOTTERY_TYPES.fc3d.groups.every((g) => g.min === 0 && g.max === 9), '每位�
 // 生成 300 次，校验三位的独立性（可重复，不要求去重）
 let d3Ok = true
 for (let i = 0; i < 300; i++) {
-  const r = generate('fc3d', 'random', {})
+  const r = generate('fc3d')
   const raws = r.groups.map((g) => g.numbers[0].raw)
   if (raws.length !== 3 || raws.some((n) => n < 0 || n > 9 || !Number.isInteger(n))) d3Ok = false
 }

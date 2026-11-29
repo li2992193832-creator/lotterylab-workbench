@@ -34,7 +34,7 @@
 
 ## 五、质量基线
 
-- 回归测试四组共 **302** 项：core 49、analyzer 168、llm 32、pick 53，全部通过。
+- 回归测试四组共 **304** 项：core 51、analyzer 168、llm 32、pick 53，全部通过。
 - 命令：`npm test`；前端构建 `npm run build`；客户端渲染层 `npm run build:electron`；打包 `npm run electron:build`。
 
 ## 六、合规边界
