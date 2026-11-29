@@ -1,0 +1,84 @@
+{
+  "name": "lotterylab-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "author": "lotterylab",
+  "description": "LotteryLab 彩研工作台：公开开奖公告本地知识库、历史事后统计与可视化研究演示工具（不投注、不代购、不预测、不推荐号码）",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:gh": "cross-env VITE_PUBLIC_PATH=/lotterylab/ vite build",
+    "build:electron": "cross-env VITE_API_BASE_URL=http://127.0.0.1:3001 VITE_PUBLIC_PATH=./ vite build",
+    "preview": "vite preview --port 4173",
+    "server": "node server/index.mjs",
+    "electron:dev": "node electron/dev.cjs",
+    "electron:build": "npm run build:electron && electron-builder",
+    "test": "node tests/core.test.mjs && node tests/analyzer.test.mjs && node tests/llm.test.mjs && node tests/pick.test.mjs",
+    "test:core": "node tests/core.test.mjs",
+    "test:analyzer": "node tests/analyzer.test.mjs",
+    "test:llm": "node tests/llm.test.mjs",
+    "test:pick": "node tests/pick.test.mjs",
+    "serve": "npx --yes serve dist -l 4173"
+  },
+  "dependencies": {
+    "echarts": "^5.5.1",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^2.5.2",
+    "naive-ui": "^2.40.4",
+    "pinia": "^2.2.6",
+    "three": "^0.170.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.4.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "cross-env": "^7.0.3",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "electron-updater": "^6.8.11",
+    "less": "^4.2.2",
+    "vite": "^5.4.11"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "build": {
+    "appId": "com.lotterylab.workbench",
+    "productName": "LotteryLab 彩研工作台",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "server/**",
+      "!server/data/**",
+      "shared/**",
+      "electron/**",
+      "build/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "lotterylab-workbench-setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "lotterylab",
+        "repo": "lotterylab-workbench",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

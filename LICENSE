@@ -1,0 +1,31 @@
+MIT License
+
+Copyright (c) 2026 LotteryLab Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+
+免责声明（随软件一并生效，与应用内、README、Release 页面口径一致）：
+
+本项目仅为公开开奖数据学习、可视化研究与本地模拟体验的技术演示工具，
+不提供任何投注、售彩、代出票、资金交易、付费预测、号码推荐等服务。
+彩票属于随机概率游戏，每期开奖相互独立，历史频率、遗漏、冷热、形态
+均不代表未来概率。请理性对待，如需购买请到线下正规门店。
+未满 18 周岁请勿使用。

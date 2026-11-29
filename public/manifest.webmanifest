@@ -1,0 +1,56 @@
+{
+  "name": "LotteryLab 彩研工作台",
+  "short_name": "LotteryLab",
+  "description": "公开开奖公告的本地知识库、历史事后统计与可视化研究演示工具，不提供投注、预测或号码推荐服务。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "theme_color": "#070b12",
+  "background_color": "#070b12",
+  "categories": ["utilities", "education"],
+  "icons": [
+    {
+      "src": "icons/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "数据看板",
+      "short_name": "看板",
+      "url": "./dashboard",
+      "icons": [{ "src": "icons/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "开奖记录",
+      "short_name": "记录",
+      "url": "./records",
+      "icons": [{ "src": "icons/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "方案研究",
+      "short_name": "方案",
+      "url": "./schemes",
+      "icons": [{ "src": "icons/pwa-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}

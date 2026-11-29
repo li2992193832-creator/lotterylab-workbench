@@ -1,0 +1,110 @@
+/* ============ 蓝青流光文字 ============ */
+@keyframes xc-gold-stream {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.xc-gold-stream {
+  background: linear-gradient(90deg, #1e56c4 0%, #5b8cf5 30%, #36f0ff 45%, #2b6ef2 60%, #1e56c4 100%);
+  background-size: 220% 100%;
+  animation: xc-gold-stream 6s linear infinite;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ============ 入场动画 ============ */
+@keyframes xc-fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.xc-up-1 { animation: xc-fade-up 0.6s var(--xc-ease) both; }
+.xc-up-2 { animation: xc-fade-up 0.75s var(--xc-ease) 0.09s both; }
+.xc-up-3 { animation: xc-fade-up 0.9s var(--xc-ease) 0.18s both; }
+
+/* ============ 流光旋转 ============ */
+@keyframes xc-spin {
+  to { transform: rotate(1turn); }
+}
+
+/* ============ 脉冲光泽（品牌蓝，克制） ============ */
+@keyframes xc-pulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(43, 110, 242, 0); }
+  50% { box-shadow: 0 0 32px rgba(43, 110, 242, 0.32); }
+}
+.xc-pulse {
+  animation: xc-pulse 3.2s ease-in-out infinite;
+}
+
+/* ============ 号码球弹出 ============ */
+@keyframes xc-pop {
+  0% { opacity: 0; transform: scale(0.35) translateY(14px); }
+  70% { transform: scale(1.12) translateY(0); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.xc-pop {
+  animation: xc-pop 0.45s var(--xc-spring) both;
+}
+
+/* ============ 背景光球漂浮 ============ */
+@keyframes xc-float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(26px, -22px) scale(1.1); }
+}
+.xc-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+  z-index: 0;
+  animation: xc-float 14s ease-in-out infinite;
+}
+
+/* ============ 装饰旋转 ============ */
+@keyframes xc-rune-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.xc-rune {
+  animation: xc-rune-spin 28s linear infinite;
+}
+
+/* ============ 呼吸光晕 ============ */
+@keyframes xc-breathe {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.75; transform: scale(1.06); }
+}
+.xc-breathe {
+  animation: xc-breathe 5s ease-in-out infinite;
+}
+
+/* ============ 光芒扫过（按钮/卡片高光）============ */
+@keyframes xc-sweep {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(320%) skewX(-18deg); }
+}
+.xc-sweep {
+  position: relative;
+  overflow: hidden;
+}
+.xc-sweep::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  animation: xc-sweep 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ============ 星芒闪烁 ============ */
+@keyframes xc-twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.xc-twinkle {
+  animation: xc-twinkle 2.4s ease-in-out infinite;
+}

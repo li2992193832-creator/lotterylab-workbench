@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 部署后请把 https://example.com 替换为真实域名；本期交付形态为 Electron 桌面端，本文件仅在可选 Web 预览部署时使用 -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://example.com/dashboard</loc><priority>1.0</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://example.com/records</loc><priority>0.8</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://example.com/trend</loc><priority>0.7</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://example.com/heatmap</loc><priority>0.7</priority><changefreq>weekly</changefreq></url>
+  <url><loc>https://example.com/schemes</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.com/data</loc><priority>0.5</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.com/settings</loc><priority>0.4</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://example.com/agreement</loc><priority>0.3</priority><changefreq>yearly</changefreq></url>
+  <url><loc>https://example.com/privacy</loc><priority>0.3</priority><changefreq>yearly</changefreq></url>
+</urlset>

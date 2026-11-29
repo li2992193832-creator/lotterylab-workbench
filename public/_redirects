@@ -1,0 +1,2 @@
+# Netlify SPA 回退规则（history 路由必须）
+/*    /index.html   200
