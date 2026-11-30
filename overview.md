@@ -43,5 +43,5 @@
 
 ## 七、待补充项
 
-- GitHub Release 的真实 `owner` / `repo`（当前为占位值）。
+- GitHub Release 仓库：`li2992193832-creator/lotterylab-workbench`。
 - 代码签名证书材料（当前未签名，安装时可能出现「未知发布者」提示）。

@@ -74,7 +74,7 @@ npm run electron:build   # 打包 NSIS 安装包到 release/
 git add .
 git commit -m "chore: LotteryLab 彩研工作台 v1.0.0 初始提交"
 git branch -M main
-git remote add origin https://github.com/<owner>/<repo>.git
+git remote add origin https://github.com/li2992193832-creator/lotterylab-workbench.git
 git push -u origin main
 ```
 
@@ -164,12 +164,12 @@ npm run electron:build
 
 ### 9.2 待联网执行项（按顺序）
 
-1. **建仓**：浏览器登录 GitHub，新建**空仓库**（不勾选初始化 README / .gitignore / LICENSE），记下 `owner`（你的 GitHub 用户名）与 `repo`（仓库名，可沿用 `lotterylab-workbench`）。
-2. **替换占位**：把真实 `owner` / `repo` 填入 `package.json` 的 `build.publish`（`repo` 名不变可只改 `owner`）；`appId`、产品名、安装包文件名等技术标识保持不变。状态栏 GitHub 入口在 `src/components/layout/LlLayout.vue` 的 `repoUrl` 常量，仓库地址确定后填入即可，留空则不显示该入口。
-3. **重新打包**：owner 改动后需重新打包，让产物内 `app-update.yml` 与 `latest.yml` 按新仓库生成（命令见第 3 节）。
+1. **建仓**：登录 GitHub，新建**空仓库** `lotterylab-workbench`（不勾选初始化 README / .gitignore / LICENSE），归属账号 `li2992193832-creator`。
+2. **仓库占位（本地已替换）**：`package.json` 的 `build.publish` 与 `src/components/layout/LlLayout.vue` 的 `repoUrl` 已填为 `li2992193832-creator/lotterylab-workbench`；`appId`、产品名、安装包文件名等技术标识保持不变。
+3. **重新打包**：占位替换后重新打包，让产物内 `app-update.yml` 与 `latest.yml` 按新仓库生成（命令见第 3 节）。
 4. **推送源码**：
    ```powershell
-   git remote add origin https://github.com/<owner>/<repo>.git
+   git remote add origin https://github.com/li2992193832-creator/lotterylab-workbench.git
    git push -u origin main
    ```
 5. **发 Release**：按第 5 节建 `v1.0.0` Release，上传 exe、blockmap、`latest.yml` 三个文件，正文用 `RELEASE-TEMPLATE.md`。
@@ -180,5 +180,5 @@ npm run electron:build
 |------|------|----------|
 | 代码签名 | 未签名，接入位预留 `CSC_LINK` / `CSC_KEY_PASSWORD` | 需要消除 SmartScreen 警告时再评估 SignPath / MSIX 商店 / 付费 OV，见第 6 节 |
 | 自有域名 | `example.com` 占位，桌面端不依赖 | 做公开网页站点或自建更新服务器时再买 |
-| GitHub 用户名 | `owner` 仍为占位 `lotterylab` | 建仓后以真实用户名替换 |
+| GitHub 仓库 | 已填 `li2992193832-creator/lotterylab-workbench` | 建仓推送后核对远程地址一致 |
 | 注册商标 | 笔名仅为署名，不等同商标 | 需要法律保护名称时另行申请商标 |

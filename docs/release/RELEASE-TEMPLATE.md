@@ -72,7 +72,7 @@
 ## 四、发布前检查清单
 
 - [ ] `package.json` 版本号为语义化版本，与 Release 标签一致；
-- [ ] `publish` 配置中的 `owner` / `repo` 已替换为真实仓库；
+- [ ] `publish` 配置中的 `owner` / `repo` 为 `li2992193832-creator/lotterylab-workbench`；
 - [ ] 安装包产品名、图标、版本信息正确；
 - [ ] 免责声明在软件内、README、Release 页三处完全一致；
 - [ ] 七页均可正常打开，空态 / 离线 / 同步失败态显示友好；

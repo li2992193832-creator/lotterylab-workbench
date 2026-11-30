@@ -124,8 +124,8 @@ const app = useAppStore()
 const kb = useKnowledgeStore()
 
 const version = '1.0.0'
-// 仓库地址确定后填入，例如 https://github.com/<owner>/<repo>；留空则状态栏不显示 GitHub 入口
-const repoUrl = ''
+// 仓库地址；留空则状态栏不显示 GitHub 入口
+const repoUrl = 'https://github.com/li2992193832-creator/lotterylab-workbench'
 
 const navs = [
   { to: '/dashboard', label: '数据看板', icon: '▦' },

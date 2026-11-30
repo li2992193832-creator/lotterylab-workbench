@@ -135,7 +135,7 @@ Electron 启动时把知识库 SQLite 与 LLM 配置重定向到系统用户目�
 ## 六、自动更新与发布
 
 - 版本号采用语义化版本（SemVer）。
-- 打包后由 electron-updater 从 GitHub Release 拉取最新版本；当前 `publish` 配置中的 `owner` / `repo` 为占位值，正式发布前需替换为真实仓库。
+- 打包后由 electron-updater 从 GitHub Release 拉取最新版本；`publish` 配置为仓库 `li2992193832-creator/lotterylab-workbench`。
 - 建仓、推送、发 Release、上传安装包与更新校验的完整步骤见 [`docs/release/GITHUB-RELEASE-GUIDE.md`](docs/release/GITHUB-RELEASE-GUIDE.md)。
 - 普通用户安装使用、从源码部署运行、打包出包的一步一步操作见 [`docs/DEPLOY-GUIDE.md`](docs/DEPLOY-GUIDE.md)。
 - 更新策略分两档：后台静默下载完成后提示重启；或仅在检测到新版本时提醒。

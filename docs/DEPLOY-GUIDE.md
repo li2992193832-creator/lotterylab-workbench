@@ -108,11 +108,9 @@ git --version
 **方式一：Git 克隆（推荐，便于后续更新与提交）**
 
 ```powershell
-git clone https://github.com/<owner>/<repo>.git
-cd <repo>
+git clone https://github.com/li2992193832-creator/lotterylab-workbench.git
+cd lotterylab-workbench
 ```
-
-> `<owner>` 为 GitHub 用户名，`<repo>` 为仓库名；占位信息以实际发布仓库为准。
 
 **方式二：解压源码归档 ZIP**
 
@@ -223,24 +221,22 @@ npm run electron:build
 
 ### C1. 建空仓库
 
-在 GitHub 网页端新建一个**空仓库**：不要勾选初始化 README / .gitignore / LICENSE（避免与本地冲突），记下 `owner`（用户名）和 `repo`（仓库名）。
+在 GitHub 账号 `li2992193832-creator` 下新建**空仓库** `lotterylab-workbench`：不要勾选初始化 README / .gitignore / LICENSE（避免与本地冲突）。
 
-### C2. 替换仓库占位
+### C2. 仓库占位（本地已替换）
 
-打开 `package.json`，把 `build.publish` 里的占位改成真实信息：
+`package.json` 的 `build.publish` 与 `src/components/layout/LlLayout.vue` 的 `repoUrl` 已填为 `li2992193832-creator/lotterylab-workbench`，无需再改。核对配置应为：
 
 ```json
 "publish": [
   {
     "provider": "github",
-    "owner": "你的用户名",
-    "repo": "你的仓库名",
+    "owner": "li2992193832-creator",
+    "repo": "lotterylab-workbench",
     "releaseType": "release"
   }
 ]
 ```
-
-仓库地址确定后，再把 `src/components/layout/LlLayout.vue` 里的 `repoUrl` 常量填上（留空则不显示该入口）。
 
 ### C3. 提交并推送源码
 
@@ -248,7 +244,7 @@ npm run electron:build
 git add .
 git commit -m "chore: LotteryLab 彩研工作台 v1.0.0 初始提交"
 git branch -M main
-git remote add origin https://github.com/<owner>/<repo>.git
+git remote add origin https://github.com/li2992193832-creator/lotterylab-workbench.git
 git push -u origin main
 ```
 

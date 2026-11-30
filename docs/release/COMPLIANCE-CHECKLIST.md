@@ -16,7 +16,7 @@
 | 数据源收录范围 | 通过 | 仅大陆官方 / 省级体彩站点（福彩 cwl.gov.cn、体彩 sporttery.cn、江苏 / 黑龙江体彩备选），无境外、香港、澳门、六合彩站点 |
 | LLM 合规约束 | 通过 | 系统提示词固化五条边界：不预测 / 不承诺中奖 / 不推荐、独立性说明、不引导购彩充值、被要求预测时婉拒、不编造数据 |
 | 测试基线 | 通过 | 主基线 311 项全绿：core 51 / analyzer 168 / llm 39 / pick 53，0 失败 |
-| 仓库占位与外链 | 通过 | `owner` / `repo` 为待填占位并在指南标注；状态栏 GitHub 链接为空常量，留空不渲染；源码与公开文件内无裸外链 |
+| 仓库占位与外链 | 通过 | 仓库已填 `li2992193832-creator/lotterylab-workbench`；状态栏 GitHub 入口指向该仓库；源码与公开文件内无其他裸外链 |
 | 忽略规则 | 通过 | 依赖、产物、本地数据库、证书（pem/key/pfx/cer/crt）、备份、legacy 归档、旧截图均已排除 |
 
 ## 二、禁用词复核范围
@@ -48,10 +48,10 @@ npm test
 git ls-files | Select-String -Pattern 'server/data|\.pfx|\.key|\.pem|\.cer|\.crt|\.bak|legacy|docs/archive|^release/|^dist/|llm-config|\.db$|\.log$'
 
 # 3. 确认署名无旧名残留
-#    全仓检索：易易算天象 / 易易算 / 天象 / li2992193832-creator，应为 0 命中
+#    全仓检索：易易算天象 / 易易算 / 天象，应为 0 命中
 
-# 4. 替换真实仓库占位：package.json build.publish 的 owner / repo；
-#    状态栏 repoUrl 常量填真实仓库地址；重新打包生成 app-update.yml / latest.yml
+# 4. 核对仓库占位已替换：package.json build.publish 与状态栏 repoUrl
+#    均为 li2992193832-creator/lotterylab-workbench；重打包后核对 app-update.yml / latest.yml
 
 # 5. 对照 RELEASE-TEMPLATE 填写 Release 文案，固定免责段逐字保留；
 #    截图不裁切合规横幅，不使用金币 / 筹码 / 卦象 / 水晶球 / 闪光暴富元素。

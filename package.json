@@ -76,7 +76,7 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "lotterylab",
+        "owner": "li2992193832-creator",
         "repo": "lotterylab-workbench",
         "releaseType": "release"
       }
