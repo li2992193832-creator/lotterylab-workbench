@@ -114,7 +114,7 @@ shared/registry.mjs   # 彩种规则与数据源注册表（前后端共享）
 
 ```bash
 npm run test:analyzer   # 分析引擎 + 位型分布 + 入库幂等性单测（168 项）
-npm run test:llm        # 大模型配置 / 提示词 / 请求体 / 优先级与降级顺序单测（32 项）
+npm run test:llm        # 大模型配置 / 提示词 / 请求体 / 优先级与降级顺序单测（39 项）
 npm run test:pick       # 大数据加权选号评分/形态/位型/重号连号引导纯函数单测（53 项）
 npm test                # 核心回归 + 分析引擎 + LLM 适配层 + 选号纯函数全部测试
 ```

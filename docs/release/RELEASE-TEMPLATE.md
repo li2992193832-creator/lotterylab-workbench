@@ -64,9 +64,9 @@
 > LotteryLab 彩研工作台仅为公开数据学习、可视化研究与本地模拟体验的技术演示工具，不提供任何投注、售彩、代出票、资金交易、付费预测、号码推荐等服务。彩票属于随机概率游戏，每期开奖相互独立，历史频率、遗漏、冷热、形态均不代表未来概率。请理性对待，如需购买请到线下正规门店。未满 18 周岁请勿使用。
 
 ### 校验
-- 安装包：`LotteryLab 彩研工作台 Setup 1.0.0.exe`
-- 文件大小：（发布前填写）
-- SHA-256：（发布前填写）
+- 安装包：`lotterylab-workbench-setup-1.0.0.exe`
+- 文件大小：144,863,555 字节（以发布时 `release/latest.yml` 的 `size` 为准）
+- SHA-512：`C50FVONRQLcJf3EdmT4RC1+cE8rbwbQ9mnj1QkRr22YagaXXnCG5EGB9z4scGmnnnbnKK6lsglsjXbHAjIQ1qQ==`（以发布时 `release/latest.yml` 的 `sha512` 为准；重新打包后务必刷新此处）
 ```
 
 ## 四、发布前检查清单
