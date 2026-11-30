@@ -55,6 +55,8 @@
       "!server/data/**",
       "shared/**",
       "electron/**",
+      "!electron/**/*.bak2",
+      "!electron/**/*.bak3",
       "build/**",
       "package.json"
     ],

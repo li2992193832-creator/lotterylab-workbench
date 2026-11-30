@@ -18,6 +18,25 @@ function readPublicPath() {
   return '/'
 }
 
+// 构建收尾：清除 dist 内残留的历史备份副本（*.bak / *.bak2 / *.bak3），不进产物
+function stripBackupAssets() {
+  return {
+    name: 'strip-backup-assets',
+    closeBundle() {
+      const dir = path.resolve(__dirname, 'dist')
+      if (!fs.existsSync(dir)) return
+      const walk = (d) => {
+        for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
+          const p = path.join(d, entry.name)
+          if (entry.isDirectory()) walk(p)
+          else if (/\.bak2?$|\.bak3$/.test(entry.name)) fs.rmSync(p, { force: true })
+        }
+      }
+      walk(dir)
+    }
+  }
+}
+
 export default defineConfig(() => {
   const base = process.env.VITE_PUBLIC_PATH || readPublicPath() || '/'
   return {
@@ -25,7 +44,7 @@ export default defineConfig(() => {
     // PWA 不依赖构建插件：manifest 与 Service Worker 都是 public/ 下的静态文件
     // （public/manifest.webmanifest、public/sw.js），由 src/main.js 在生产环境注册。
     // 省掉 vite-plugin-pwa 这条依赖链，也免去 hashed 文件名的预缓存维护成本。
-    plugins: [vue()],
+    plugins: [vue(), stripBackupAssets()],
     resolve: {
       alias: { '@': path.resolve(__dirname, 'src') }
     },
