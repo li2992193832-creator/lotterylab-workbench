@@ -96,8 +96,10 @@ import LlCard from '@/components/ll/LlCard.vue'
 import LlPrimaryButton from '@/components/ll/LlPrimaryButton.vue'
 import LlSecondaryButton from '@/components/ll/LlSecondaryButton.vue'
 import { useAppStore } from '@/stores/app'
+import { useKnowledgeStore } from '@/stores/knowledge'
 
 const app = useAppStore()
+const kb = useKnowledgeStore()
 const isElectron = typeof window !== 'undefined' && !!window.llApp?.isElectron
 const version = ref('1.0.0')
 const checking = ref(false)
@@ -129,6 +131,7 @@ async function doCheckUpdate() {
 }
 
 onMounted(async () => {
+  if (!kb.loaded) kb.loadTypes()
   if (isElectron) {
     try {
       version.value = (await window.llApp.getVersion()) || version.value

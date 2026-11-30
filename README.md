@@ -61,7 +61,25 @@ LotteryLab 是一个 **Electron 桌面端公开数据研究与可视化演示软
 - **自动更新**：基于 electron-updater 与 GitHub Release，启动时检查版本，支持自动下载安装 / 仅提醒两档。
 - **离线降级**：后端不可达时前端进入友好离线空态并提示，不暴露原始报错。
 
-## 三、技术栈
+## 三、界面预览
+
+> 截图为本机运行实录，保留合规横幅与状态栏；界面仅用于公开数据学习与技术演示，不构成购彩建议。
+
+**数据看板**
+
+![数据看板](design-shots/screenshots/01-dashboard.png)
+
+| 开奖记录 | 走势图表 | 热力统计 |
+| --- | --- | --- |
+| ![开奖记录](design-shots/screenshots/02-records.png) | ![走势图表](design-shots/screenshots/03-trend.png) | ![热力统计](design-shots/screenshots/04-heatmap.png) |
+
+| 方案研究 | 数据管理 | 系统设置 |
+| --- | --- | --- |
+| ![方案研究](design-shots/screenshots/05-schemes.png) | ![数据管理](design-shots/screenshots/06-data.png) | ![系统设置](design-shots/screenshots/07-settings.png) |
+
+另有用户协议 `/agreement`、隐私政策 `/privacy` 两个合规文档页，截图见 [`design-shots/screenshots/`](design-shots/screenshots/)。
+
+## 四、技术栈
 
 | 层 | 技术 |
 |----|------|
@@ -70,7 +88,7 @@ LotteryLab 是一个 **Electron 桌面端公开数据研究与可视化演示软
 | 桌面壳 | Electron 45 · electron-builder · electron-updater |
 | 测试 | Node 内置测试运行器，core / analyzer / llm / pick 四组回归用例 |
 
-## 四、目录结构
+## 五、目录结构
 
 ```
 .
@@ -96,7 +114,7 @@ LotteryLab 是一个 **Electron 桌面端公开数据研究与可视化演示软
 └─ package.json
 ```
 
-## 五、本地开发
+## 六、本地开发
 
 环境要求：**Node.js ≥ 18**（推荐 20 LTS）；打包 Windows 客户端无需额外原生工具链。
 
@@ -132,7 +150,7 @@ $env:ELECTRON_MIRROR="https://npmmirror.com/mirrors/electron/"
 
 Electron 启动时把知识库 SQLite 与 LLM 配置重定向到系统用户目录（`app.getPath('userData')`），不写安装目录。卸载后如需清空数据，删除对应用户目录下的知识库数据库与 LLM 配置文件即可。
 
-## 六、自动更新与发布
+## 七、自动更新与发布
 
 - 版本号采用语义化版本（SemVer）。
 - 打包后由 electron-updater 从 GitHub Release 拉取最新版本；`publish` 配置为仓库 `li2992193832-creator/lotterylab-workbench`。
@@ -145,7 +163,7 @@ Electron 启动时把知识库 SQLite 与 LLM 配置重定向到系统用户目�
 
 当前未配置代码签名证书，打包阶段跳过签名；首次安装或运行时 Windows / SmartScreen 可能提示「未知发布者」，这是未签名程序的常规提示，不代表软件有风险。受信任根的代码签名证书没有免费 OV/EV；可选路径包括：开源项目经 SignPath Foundation 审核获得免费 OV 级签名、或将产物改为 MSIX 上架 Microsoft Store 由商店免费重签名、以及付费购买传统 OV 证书（EV 自 2024 年起与 OV 同样需积累信誉，不再即时绕过 SmartScreen）。付费证书通过 `CSC_LINK` 与 `CSC_KEY_PASSWORD` 提供给 electron-builder；证书文件已在 `.gitignore` 忽略，切勿提交仓库。各路径前提、费用与限制详见 [`docs/release/GITHUB-RELEASE-GUIDE.md`](docs/release/GITHUB-RELEASE-GUIDE.md) 第 6 节。
 
-## 七、LLM 接入说明
+## 八、LLM 接入说明
 
 - **本地 Ollama**：默认 Provider，地址 `http://127.0.0.1:11434`，模型名填本机已拉取的标签。
 - **内置云端预设**：预置 MiniMax、DeepSeek 与中转网关模板；云端模板默认禁用，填入 API Key 后再启用。
@@ -154,7 +172,7 @@ Electron 启动时把知识库 SQLite 与 LLM 配置重定向到系统用户目�
 - 对话走 SSE 流式逐字输出；当前模型不可用时按优先级自动降级到下一个可用 Provider，面板标注实际使用的模型。
 - 系统提示词固化合规约束：只做历史统计的客观解读，不预测开奖、不推荐投注号码、不承诺中奖。
 
-## 八、发布前测试清单
+## 九、发布前测试清单
 
 1. 软件能否正常启动；
 2. 七个页面是否加载正常；
@@ -167,7 +185,7 @@ Electron 启动时把知识库 SQLite 与 LLM 配置重定向到系统用户目�
 9. 偏好持久化：重启后主题、侧栏、上次页面是否恢复；
 10. 空数据 / 异常 / 同步失败态是否显示友好界面。
 
-## 九、合规与许可
+## 十、合规与许可
 
 - 用户协议见应用内 `/agreement`，隐私政策见 `/privacy`。
 - 本软件仅用于公开数据学习、可视化研究与本地模拟体验，不构成任何购彩建议或投资参考。

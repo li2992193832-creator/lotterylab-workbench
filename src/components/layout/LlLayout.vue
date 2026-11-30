@@ -170,8 +170,10 @@ const lastSyncText = computed(() => {
 
 function formatTime(t) {
   if (!t) return '暂无记录'
-  const d = new Date(t)
-  if (Number.isNaN(d.getTime())) return String(t)
+  // lastSync 可能是 { started_at, finished_at, ... } 对象，解包取最近完成时间
+  const raw = typeof t === 'object' ? (t.finished_at || t.started_at || '') : t
+  const d = new Date(raw)
+  if (Number.isNaN(d.getTime())) return typeof raw === 'string' ? raw : '暂无记录'
   const p = (n) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
 }

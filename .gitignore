@@ -61,6 +61,7 @@ src/legacy/
 tests/legacy.test.mjs
 docs/archive/
 
-# 旧版（玄彩娱析）历史对照截图，仅本机留底，不随公开仓库发布
+# 旧版（玄彩娱析）历史对照截图与早期弹窗版截图，仅本机留底，不随公开仓库发布
 design-shots/01-home.png
 design-shots/02-workbench.png
+design-shots/03-dashboard.png
