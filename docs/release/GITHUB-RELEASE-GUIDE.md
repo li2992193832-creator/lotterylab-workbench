@@ -165,7 +165,7 @@ npm run electron:build
 ### 9.2 待联网执行项（按顺序）
 
 1. **建仓**：浏览器登录 GitHub，新建**空仓库**（不勾选初始化 README / .gitignore / LICENSE），记下 `owner`（你的 GitHub 用户名）与 `repo`（仓库名，可沿用 `lotterylab-workbench`）。
-2. **替换占位**：把真实 `owner` / `repo` 填入 `package.json` 的 `build.publish`（`repo` 名不变可只改 `owner`）；`appId`、产品名、安装包文件名等技术标识保持不变。
+2. **替换占位**：把真实 `owner` / `repo` 填入 `package.json` 的 `build.publish`（`repo` 名不变可只改 `owner`）；`appId`、产品名、安装包文件名等技术标识保持不变。状态栏 GitHub 入口在 `src/components/layout/LlLayout.vue` 的 `repoUrl` 常量，仓库地址确定后填入即可，留空则不显示该入口。
 3. **重新打包**：owner 改动后需重新打包，让产物内 `app-update.yml` 与 `latest.yml` 按新仓库生成（命令见第 3 节）。
 4. **推送源码**：
    ```powershell

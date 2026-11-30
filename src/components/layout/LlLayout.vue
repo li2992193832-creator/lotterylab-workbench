@@ -95,7 +95,13 @@
       <span class="ll-status__sep" />
       <span class="ll-status__item">最近同步 {{ lastSyncText }}</span>
       <span class="ll-status__spacer" />
-      <a class="ll-status__item ll-status__link" href="https://github.com/" target="_blank" rel="noopener noreferrer">
+      <a
+        v-if="repoUrl"
+        class="ll-status__item ll-status__link"
+        :href="repoUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         GitHub
       </a>
     </footer>
@@ -118,6 +124,8 @@ const app = useAppStore()
 const kb = useKnowledgeStore()
 
 const version = '1.0.0'
+// 仓库地址确定后填入，例如 https://github.com/<owner>/<repo>；留空则状态栏不显示 GitHub 入口
+const repoUrl = ''
 
 const navs = [
   { to: '/dashboard', label: '数据看板', icon: '▦' },
