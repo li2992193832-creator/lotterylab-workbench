@@ -142,7 +142,7 @@ Electron 启动时把知识库 SQLite 与 LLM 配置重定向到系统用户目�
 
 ### 代码签名
 
-当前未配置代码签名证书，打包阶段跳过签名；首次安装或运行时 Windows / SmartScreen 可能提示「未知发布者」，这是未签名程序的常规提示，不代表软件有风险。正式分发需购买 OV / EV 代码签名证书，通过 `CSC_LINK` 与 `CSC_KEY_PASSWORD`（或 `build.win.certificateFile`）提供给 electron-builder；证书文件已在 `.gitignore` 忽略，切勿提交仓库。
+当前未配置代码签名证书，打包阶段跳过签名；首次安装或运行时 Windows / SmartScreen 可能提示「未知发布者」，这是未签名程序的常规提示，不代表软件有风险。受信任根的代码签名证书没有免费 OV/EV；可选路径包括：开源项目经 SignPath Foundation 审核获得免费 OV 级签名、或将产物改为 MSIX 上架 Microsoft Store 由商店免费重签名、以及付费购买传统 OV 证书（EV 自 2024 年起与 OV 同样需积累信誉，不再即时绕过 SmartScreen）。付费证书通过 `CSC_LINK` 与 `CSC_KEY_PASSWORD` 提供给 electron-builder；证书文件已在 `.gitignore` 忽略，切勿提交仓库。各路径前提、费用与限制详见 [`docs/release/GITHUB-RELEASE-GUIDE.md`](docs/release/GITHUB-RELEASE-GUIDE.md) 第 6 节。
 
 ## 七、LLM 接入说明
 
@@ -170,7 +170,7 @@ Electron 启动时把知识库 SQLite 与 LLM 配置重定向到系统用户目�
 
 - 用户协议见应用内 `/agreement`，隐私政策见 `/privacy`。
 - 本软件仅用于公开数据学习、可视化研究与本地模拟体验，不构成任何购彩建议或投资参考。
-- 开源许可证：MIT（见 `LICENSE`）；许可证不豁免上述合规免责口径。
+- 开源许可证：MIT（见 `LICENSE`）；署名：易易算天象；许可证不豁免上述合规免责口径。
 - 旧版会员、命理、足球、神谕等已下线模块仅在本机 `src/legacy/` 目录留底，不参与打包、不挂载路由，并已在 `.gitignore` 中排除、不随公开仓库发布；对应历史回归 `tests/legacy.test.mjs` 同样不入库、不纳入主基线 `npm test`。
 
 ---
