@@ -61,7 +61,7 @@
       <section v-if="active === 'about'" class="settings-block">
         <h2 class="settings-block__title">关于 LotteryLab 彩研工作台</h2>
         <p class="settings-block__desc">版本 v{{ version }} · 公开开奖数据学习与可视化研究演示工具。</p>
-        <p class="settings-block__desc">署名：弈算天机</p>
+        <p class="settings-block__desc">署名：弈博云天</p>
         <div class="settings-disclaimer">
           {{ disclaimer }}
         </div>
