@@ -159,7 +159,7 @@ npm run electron:build
 - 仓库已 `git init`，分支 `main`，共 3 次提交，工作区干净；
 - 主基线回归 **304 项全绿**（core 51 / analyzer 168 / llm 32 / pick 53）；
 - 已打包未签名 NSIS 安装包、blockmap、`latest.yml` 位于 `release/`（不入库）；
-- 署名已统一为笔名 **易易算天象**：`LICENSE` 版权行、`package.json` author、README 许可段、应用内关于页、JSON-LD；本地 Git 提交身份名同步为该笔名，邮箱保留谷歌邮箱；
+- 署名已统一为笔名 **弈算天机**：`LICENSE` 版权行、`package.json` author、README 许可段、应用内关于页、JSON-LD；本地 Git 提交身份名同步为该笔名，邮箱保留谷歌邮箱；
 - 合规剥离完成：会员 / 支付 / 命理 / 足球 / 神谕 / 境外彩票入口均不在现行打包与路由内。
 
 ### 9.2 待联网执行项（按顺序）
