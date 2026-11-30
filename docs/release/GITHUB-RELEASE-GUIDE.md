@@ -149,3 +149,36 @@ npm run electron:build
 - **更新下载 404**：安装包文件名与 `latest.yml` 的 `path` 不一致，或 exe 未上传到同一 Release；重新打包并比对 `size` / `sha512`。
 - **SmartScreen 拦截**：未签名程序的常规提示；购买并接入代码签名证书后可缓解。
 - **本机数据是否会被提交**：不会。`server/data/`、用户目录知识库、`llm-config.json`、日志、证书均被忽略或落在本机用户目录。
+
+## 9. 断网期间本地就绪状态（连上代理后照此顺序）
+
+> 当前本机未连外网 / 代理，GitHub 建仓与推送暂时无法进行。以下为本地已就绪项与待联网执行项，连上代理后按顺序做即可。
+
+### 9.1 本地已完成（无需再动）
+
+- 仓库已 `git init`，分支 `main`，共 3 次提交，工作区干净；
+- 主基线回归 **304 项全绿**（core 51 / analyzer 168 / llm 32 / pick 53）；
+- 已打包未签名 NSIS 安装包、blockmap、`latest.yml` 位于 `release/`（不入库）；
+- 署名已统一为笔名 **易易算天象**：`LICENSE` 版权行、`package.json` author、README 许可段、应用内关于页、JSON-LD；本地 Git 提交身份名同步为该笔名，邮箱保留谷歌邮箱；
+- 合规剥离完成：会员 / 支付 / 命理 / 足球 / 神谕 / 境外彩票入口均不在现行打包与路由内。
+
+### 9.2 待联网执行项（按顺序）
+
+1. **建仓**：浏览器登录 GitHub，新建**空仓库**（不勾选初始化 README / .gitignore / LICENSE），记下 `owner`（你的 GitHub 用户名）与 `repo`（仓库名，可沿用 `lotterylab-workbench`）。
+2. **替换占位**：把真实 `owner` / `repo` 填入 `package.json` 的 `build.publish`（`repo` 名不变可只改 `owner`）；`appId`、产品名、安装包文件名等技术标识保持不变。
+3. **重新打包**：owner 改动后需重新打包，让产物内 `app-update.yml` 与 `latest.yml` 按新仓库生成（命令见第 3 节）。
+4. **推送源码**：
+   ```powershell
+   git remote add origin https://github.com/<owner>/<repo>.git
+   git push -u origin main
+   ```
+5. **发 Release**：按第 5 节建 `v1.0.0` Release，上传 exe、blockmap、`latest.yml` 三个文件，正文用 `RELEASE-TEMPLATE.md`。
+
+### 9.3 尚未决策、暂不花钱的项
+
+| 事项 | 现状 | 何时再办 |
+|------|------|----------|
+| 代码签名 | 未签名，接入位预留 `CSC_LINK` / `CSC_KEY_PASSWORD` | 需要消除 SmartScreen 警告时再评估 SignPath / MSIX 商店 / 付费 OV，见第 6 节 |
+| 自有域名 | `example.com` 占位，桌面端不依赖 | 做公开网页站点或自建更新服务器时再买 |
+| GitHub 用户名 | `owner` 仍为占位 `lotterylab` | 建仓后以真实用户名替换 |
+| 注册商标 | 笔名仅为署名，不等同商标 | 需要法律保护名称时另行申请商标 |
