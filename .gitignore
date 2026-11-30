@@ -39,6 +39,8 @@ tests/tmp-kb-test.db*
 *.pem
 *.key
 *.pfx
+*.cer
+*.crt
 
 # 历史备份副本（不入库，仅本机回滚用）
 *.bak
