@@ -103,6 +103,8 @@ npm -v
 git --version
 ```
 
+**构建缓存位置（Windows）**：本工程打包脚本（`electron:build`）已把 npm、Electron、NSIS 构建缓存指到工程同级 `F:\.tool-cache\`（`npm-cache` / `electron` / `electron-builder` / `localappdata`），不写入系统盘。若在其他机器打包，缓存默认落在系统用户目录；如需改到其他盘，调整 `package.json` 的 `electron:build` 脚本内对应路径即可。
+
 ### B2. 获取源码
 
 **方式一：Git 克隆（推荐，便于后续更新与提交）**
