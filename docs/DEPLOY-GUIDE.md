@@ -10,8 +10,8 @@
 
 | 名称 | 是什么 | 给谁用 |
 |------|--------|--------|
-| **安装包 EXE**（`lotterylab-workbench-setup-1.0.0.exe`） | 打包好的 Windows 桌面客户端，双击安装即可用 | 普通用户 |
-| **源码归档 ZIP**（`source-lotterylab-workbench-1.0.0.zip`） | 工程全部源码，不含依赖与打包产物 | 开发者、二次开发、备份 |
+| **安装包 EXE**（`lotterylab-workbench-setup-1.0.1.exe`） | 打包好的 Windows 桌面客户端，双击安装即可用 | 普通用户 |
+| **源码归档 ZIP**（`source-lotterylab-workbench-1.0.1.zip`） | 工程全部源码，不含依赖与打包产物 | 开发者、二次开发、备份 |
 | **Git 仓库**（GitHub / Gitee 等） | 托管源码与版本历史，Release 里挂安装包 | 发布者 |
 
 > 安装包运行**不依赖**本机安装 Node.js；只有从源码运行或重新打包时才需要 Node 环境。
@@ -25,7 +25,7 @@
 在 GitHub Release 页面（或分发渠道）下载下面这个文件：
 
 ```
-lotterylab-workbench-setup-1.0.0.exe
+lotterylab-workbench-setup-1.0.1.exe
 ```
 
 同目录下的 `.blockmap`、`latest.yml` 是自动更新用的差分与清单文件，**用户不需要单独下载**；只要安装包本身即可完成安装。
@@ -35,7 +35,7 @@ lotterylab-workbench-setup-1.0.0.exe
 在安装包所在目录打开 PowerShell，计算 SHA-512，与发布页公布的值比对：
 
 ```powershell
-Get-FileHash -Algorithm SHA512 .\lotterylab-workbench-setup-1.0.0.exe
+Get-FileHash -Algorithm SHA512 .\lotterylab-workbench-setup-1.0.1.exe
 ```
 
 输出的哈希去掉空格、转小写后，应与 `release/latest.yml` 中 `sha512` 一致。当前构建参考值（**重新打包后以 latest.yml 为准**）：
@@ -47,7 +47,7 @@ SHA-512：C50FVONRQLcJf3EdmT4RC1+cE8rbwbQ9mnj1QkRr22YagaXXnCG5EGB9z4scGmnnnbnKK6
 
 ### A3. 安装
 
-1. 双击 `lotterylab-workbench-setup-1.0.0.exe`；
+1. 双击 `lotterylab-workbench-setup-1.0.1.exe`；
 2. 安装向导允许**自定义安装目录**，可选择是否创建「桌面快捷方式」和「开始菜单快捷方式」；
 3. 点击安装，等待完成后启动。
 
@@ -116,7 +116,7 @@ cd lotterylab-workbench
 
 **方式二：解压源码归档 ZIP**
 
-解压 `source-lotterylab-workbench-1.0.0.zip`，进入解压出的 `lotterylab-workbench-1.0.0` 目录。
+解压 `source-lotterylab-workbench-1.0.1.zip`，进入解压出的 `lotterylab-workbench-1.0.1` 目录。
 
 ### B3. 安装依赖
 
@@ -197,8 +197,8 @@ npm run electron:build
 
 | 文件 | 用途 |
 |------|------|
-| `lotterylab-workbench-setup-1.0.0.exe` | Windows NSIS 安装包 |
-| `lotterylab-workbench-setup-1.0.0.exe.blockmap` | 增量更新差分文件 |
+| `lotterylab-workbench-setup-1.0.1.exe` | Windows NSIS 安装包 |
+| `lotterylab-workbench-setup-1.0.1.exe.blockmap` | 增量更新差分文件 |
 | `latest.yml` | 更新清单（版本、文件名、大小、SHA-512） |
 | `win-unpacked/` | 解包后的免安装目录，可直接运行调试 |
 
@@ -255,17 +255,17 @@ git push -u origin main
 ### C4. 打 Release 并上传附件
 
 1. 仓库页 **Releases → Draft a new release**；
-2. Tag 填 `v1.0.0`（与 `package.json` 版本一致，前面加 `v`），选择 **Create new tag on publish**；
-3. 标题 `LotteryLab 彩研工作台 v1.0.0`，正文从 [`RELEASE-TEMPLATE.md`](release/RELEASE-TEMPLATE.md) 复制，填入更新说明与固定免责段；
+2. Tag 填 `v1.0.1`（与 `package.json` 版本一致，前面加 `v`），选择 **Create new tag on publish**；
+3. 标题 `LotteryLab 彩研工作台 v1.0.1`，正文从 [`RELEASE-TEMPLATE.md`](release/RELEASE-TEMPLATE.md) 复制，填入更新说明与固定免责段；
 4. 把 `release/` 下三个文件一起拖入附件区：
-   - `lotterylab-workbench-setup-1.0.0.exe`
-   - `lotterylab-workbench-setup-1.0.0.exe.blockmap`
+   - `lotterylab-workbench-setup-1.0.1.exe`
+   - `lotterylab-workbench-setup-1.0.1.exe.blockmap`
    - `latest.yml`
 5. 确认不是 Prerelease / 草稿后发布。
 
 ### C5. 源码归档 ZIP 的用途
 
-`source-lotterylab-workbench-1.0.0.zip` 由 `git archive` 生成，只含已跟踪源码，可用于：
+`source-lotterylab-workbench-1.0.1.zip` 由 `git archive` 生成，只含已跟踪源码，可用于：
 
 - 无 Git 环境时在仓库网页分批上传源码；
 - 作为离线源码备份；

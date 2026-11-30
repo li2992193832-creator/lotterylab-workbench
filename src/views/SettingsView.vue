@@ -101,7 +101,7 @@ import { useKnowledgeStore } from '@/stores/knowledge'
 const app = useAppStore()
 const kb = useKnowledgeStore()
 const isElectron = typeof window !== 'undefined' && !!window.llApp?.isElectron
-const version = ref('1.0.0')
+const version = ref('1.0.1')
 const checking = ref(false)
 const statusText = ref('')
 let offUpdater = null

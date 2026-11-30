@@ -123,7 +123,7 @@ const message = useMessage()
 const app = useAppStore()
 const kb = useKnowledgeStore()
 
-const version = '1.0.0'
+const version = '1.0.1'
 // 仓库地址；留空则状态栏不显示 GitHub 入口
 const repoUrl = 'https://github.com/li2992193832-creator/lotterylab-workbench'
 

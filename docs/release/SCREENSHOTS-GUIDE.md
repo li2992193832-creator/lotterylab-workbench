@@ -76,6 +76,6 @@ node tools/shoot-screenshots.mjs
 
 ## 六、版本与校验
 
-- 截图对应应用版本见 `package.json`（当前 1.0.0）；
+- 截图对应应用版本见 `package.json`（当前 1.0.1）；
 - 界面文案、免责声明与 README、LICENSE、应用内协议保持同一套口径；
 - 重新打包或界面改版后，应复跑截图脚本并核对 README 引用图片与实际界面一致。

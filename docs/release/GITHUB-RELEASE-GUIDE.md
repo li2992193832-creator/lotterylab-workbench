@@ -83,8 +83,8 @@ git push -u origin main
 ## 5. 创建 Release 并上传安装包
 
 1. 在仓库网页进入 **Releases → Draft a new release**；
-2. **Tag** 填 `v1.0.0`（与 `package.json` 版本一致，前面加 `v`），选择 **Create new tag on publish**；
-3. 标题用 `LotteryLab 彩研工作台 v1.0.0`，正文从 `docs/release/RELEASE-TEMPLATE.md` 复制，填入本次更新说明与固定免责段；
+2. **Tag** 填 `v1.0.1`（与 `package.json` 版本一致，前面加 `v`），选择 **Create new tag on publish**；
+3. 标题用 `LotteryLab 彩研工作台 v1.0.1`，正文从 `docs/release/RELEASE-TEMPLATE.md` 复制，填入本次更新说明与固定免责段；
 4. 把 `release/` 下的 **exe、blockmap、latest.yml** 三个文件一起拖入附件区（latest.yml 必须和 exe 在同一个 Release）；
 5. 确认未勾选“Prerelease / 草稿”作为正式分发版本后，发布。
 
@@ -172,7 +172,7 @@ npm run electron:build
    git remote add origin https://github.com/li2992193832-creator/lotterylab-workbench.git
    git push -u origin main
    ```
-5. **发 Release**：按第 5 节建 `v1.0.0` Release，上传 exe、blockmap、`latest.yml` 三个文件，正文用 `RELEASE-TEMPLATE.md`。
+5. **发 Release**：按第 5 节建 `v1.0.1` Release，上传 exe、blockmap、`latest.yml` 三个文件，正文用 `RELEASE-TEMPLATE.md`。
 
 ### 9.3 尚未决策、暂不花钱的项
 
