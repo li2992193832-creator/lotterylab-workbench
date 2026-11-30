@@ -13,7 +13,7 @@
 - 前端：Vue 3.5、Vite 5.4、Pinia、Vue Router、Naive UI、ECharts 5、Less
 - 本地后端：Node.js 内置 SQLite（零原生依赖）、SSE 流式转发
 - 桌面端：Electron 45、electron-builder、electron-updater
-- 测试：Node 内置测试运行器，四组共 304 项回归用例
+- 测试：Node 内置测试运行器，四组共 311 项回归用例
 
 **可展示的工程模块：**
 1. **桌面客户端骨架**：五层全局布局（顶栏 / 可收起侧栏 / 主工作区 / 辅助面板槽 / 状态栏），统一组件体系与设计令牌，深 / 浅主题持久化。

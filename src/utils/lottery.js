@@ -113,6 +113,10 @@ export const LOTTERY_TYPES = {
   }
 }
 
+/* ============ 批量内唯一 ID 序列 ============ */
+// 同一毫秒内连续生成多组时，纯随机尾号存在碰撞概率；用自增序列保证同进程内 ID 唯一。
+let idSeq = 0
+
 /* ============ 随机抽取 ============ */
 
 /** 不重复 / 可重复抽取 count 个号码（纯均匀随机） */
@@ -162,7 +166,7 @@ export function generate(typeKey, reproducible = false) {
 
   const text = groups.map((g) => g.numbers.map((n) => n.val).join(' ')).join(' + ')
   return {
-    id: 'R' + Date.now() + Math.floor(Math.random() * 1000),
+    id: 'R' + Date.now() + '-' + (++idSeq) + '-' + Math.floor(Math.random() * 100),
     typeKey,
     typeName: type.name,
     modeLabel: '随机模拟',

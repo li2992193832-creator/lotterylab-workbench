@@ -32,7 +32,7 @@
 - 全站统一免责声明与合规横幅，不做任何购彩引导。
 
 ### 测试
-- 回归测试 304 项全部通过（core 51 / analyzer 168 / llm 32 / pick 53）。
+- 回归测试 311 项全部通过（core 51 / analyzer 168 / llm 39 / pick 53）。
 ```
 
 ## 三、GitHub Release 文案模板

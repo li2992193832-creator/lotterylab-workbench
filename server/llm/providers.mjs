@@ -38,14 +38,30 @@ async function postJson(url, headers, body, timeout) {
   }
 }
 
-function openAiChatUrl(baseURL) {
-  if (/\/chat\/completions$/.test(baseURL)) return baseURL
-  return `${baseURL}/v1/chat/completions`
+/** 规范化 baseURL：去掉尾部斜杠 */
+function normalizeBase(baseURL) {
+  return String(baseURL || '').replace(/\/+$/, '')
 }
 
-function openAiModelsUrl(baseURL) {
-  if (/\/models$/.test(baseURL)) return baseURL
-  return `${baseURL}/v1/models`
+/**
+ * 拼接 OpenAI 兼容子路径：
+ * - 已是完整端点（/chat/completions、/models）直接返回；
+ * - baseURL 已带 /v1 后缀（如 https://api.minimax.cn/v1）不再重复追加 /v1；
+ * - 裸域名才补 /v1，避免出现 /v1/v1/... 的双重前缀。
+ */
+function joinOpenAiPath(baseURL, subPath) {
+  const base = normalizeBase(baseURL)
+  if (/\/(chat\/completions|models)$/.test(base)) return base
+  if (/\/v1$/.test(base)) return `${base}/${subPath}`
+  return `${base}/v1/${subPath}`
+}
+
+export function openAiChatUrl(baseURL) {
+  return joinOpenAiPath(baseURL, 'chat/completions')
+}
+
+export function openAiModelsUrl(baseURL) {
+  return joinOpenAiPath(baseURL, 'models')
 }
 
 /** 构造 Ollama 请求体（纯函数） */

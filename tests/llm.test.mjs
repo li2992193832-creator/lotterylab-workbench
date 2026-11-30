@@ -20,7 +20,12 @@ const {
   resolveProvider,
   sanitizeProvider
 } = await import('../server/llm/config.mjs')
-const { buildOllamaRequest, buildOpenAiRequest } = await import('../server/llm/providers.mjs')
+const {
+  buildOllamaRequest,
+  buildOpenAiRequest,
+  openAiChatUrl,
+  openAiModelsUrl
+} = await import('../server/llm/providers.mjs')
 const { orderCandidates } = await import('../server/llm/router.mjs')
 const { SYSTEM_PROMPT, buildContextSummary, buildMessages } = await import('../server/llm/prompt.mjs')
 
@@ -136,6 +141,15 @@ console.log('\n3. 请求体构造（不联网）')
   const openai = { key: 'c', type: 'openai', model: 'deepseek-chat', temperature: 0.4 }
   const cReq = buildOpenAiRequest(openai, [{ role: 'user', content: 'hi' }])
   ok(cReq.model === 'deepseek-chat' && cReq.temperature === 0.4, 'OpenAI 请求体字段正确')
+
+  // 端点拼接：裸域名补 /v1；已带 /v1 不重复追加；完整端点短路；尾斜杠容错
+  ok(openAiChatUrl('https://api.deepseek.com') === 'https://api.deepseek.com/v1/chat/completions', '裸域名补 /v1 对话端点')
+  ok(openAiModelsUrl('https://api.deepseek.com') === 'https://api.deepseek.com/v1/models', '裸域名补 /v1 模型端点')
+  ok(openAiChatUrl('https://api.minimax.cn/v1') === 'https://api.minimax.cn/v1/chat/completions', '已带 /v1 不重复追加')
+  ok(openAiModelsUrl('https://api.minimax.cn/v1') === 'https://api.minimax.cn/v1/models', '已带 /v1 模型端点不双前缀')
+  ok(openAiChatUrl('https://api.minimax.cn/v1/') === 'https://api.minimax.cn/v1/chat/completions', '尾斜杠容错不双 /v1')
+  ok(openAiChatUrl('https://x.com/v1/chat/completions') === 'https://x.com/v1/chat/completions', '完整对话端点短路返回')
+  ok(openAiModelsUrl('https://x.com/models') === 'https://x.com/models', '完整模型端点短路返回')
 }
 
 console.log('\n4. 多级降级候选顺序')
