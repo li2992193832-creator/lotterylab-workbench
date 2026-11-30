@@ -65,8 +65,8 @@
 
 ### 校验
 - 安装包：`lotterylab-workbench-setup-1.0.0.exe`
-- 文件大小：144,863,555 字节（以发布时 `release/latest.yml` 的 `size` 为准）
-- SHA-512：`C50FVONRQLcJf3EdmT4RC1+cE8rbwbQ9mnj1QkRr22YagaXXnCG5EGB9z4scGmnnnbnKK6lsglsjXbHAjIQ1qQ==`（以发布时 `release/latest.yml` 的 `sha512` 为准；重新打包后务必刷新此处）
+- 文件大小：144,863,859 字节（以发布时 `release/latest.yml` 的 `size` 为准）
+- SHA-512：`NwuEGqm5n1LoLV9gRFyzzfyg2imZUzQRFiEKkS3lL4xZs49Fgz9urtpsuTq0Cw4Q8G3+ab2rmHA2p105bi8ymA==`（以发布时 `release/latest.yml` 的 `sha512` 为准；重新打包后务必刷新此处）
 ```
 
 ## 四、发布前检查清单
