@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} · 回归测试与前端构建
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22.x]
+    env:
+      # CI 只跑单测与 Vite 构建，不需要 Electron 运行时二进制，跳过下载以缩短时间
+      ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 准备 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: 安装依赖
+        # package-lock 若落后于 package.json，npm ci 会直接失败；降级到 npm install 兜底
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+      - name: 回归测试（core / analyzer / llm / pick 共 311 项）
+        run: npm test
+
+      - name: 前端构建
+        run: npm run build
+
+      - name: 构建产物体积
+        run: du -sh dist && ls -la dist | head -20
