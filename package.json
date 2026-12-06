@@ -3,6 +3,27 @@
   "version": "1.0.1",
   "private": true,
   "author": "弈博云天",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/li2992193832-creator/lotterylab-workbench.git"
+  },
+  "homepage": "https://github.com/li2992193832-creator/lotterylab-workbench#readme",
+  "bugs": {
+    "url": "https://github.com/li2992193832-creator/lotterylab-workbench/issues"
+  },
+  "keywords": [
+    "electron",
+    "vue3",
+    "vite",
+    "desktop-app",
+    "data-visualization",
+    "echarts",
+    "node-sqlite",
+    "electron-builder",
+    "auto-update",
+    "portfolio"
+  ],
   "description": "LotteryLab 彩研工作台：公开开奖公告本地知识库、历史事后统计与可视化研究演示工具（不投注、不代购、不预测、不推荐号码）",
   "type": "module",
   "main": "electron/main.cjs",
@@ -41,7 +62,7 @@
     "vite": "^5.4.11"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "build": {
     "appId": "com.lotterylab.workbench",

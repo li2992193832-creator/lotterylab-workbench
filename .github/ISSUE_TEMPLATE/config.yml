@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 使用与部署文档
+    url: https://github.com/li2992193832-creator/lotterylab-workbench/blob/main/docs/DEPLOY-GUIDE.md
+    about: 安装、源码部署、打包出包的完整步骤，先看这里再提问
+  - name: 安全与合规说明
+    url: https://github.com/li2992193832-creator/lotterylab-workbench/blob/main/README.md#十合规与许可
+    about: 项目定位与免责边界，提交前请先阅读

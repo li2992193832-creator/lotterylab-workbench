@@ -65,3 +65,13 @@ docs/archive/
 design-shots/01-home.png
 design-shots/02-workbench.png
 design-shots/03-dashboard.png
+
+# 3D 数据星象台（独立演示页与本机排障脚本，不随桌面客户端仓库发布）
+star-map/
+tools/_shot3d.mjs
+tools/_probe.mjs
+tools/_syntax.mjs
+tools/_check-interact.mjs
+tools/_check-render.mjs
+tools/_dump-sample.mjs
+tools/build-star-map.mjs
