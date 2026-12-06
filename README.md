@@ -1,5 +1,21 @@
 # LotteryLab 彩研工作台
 
+> 用 **Electron 45 + Vue 3** 做的桌面端公开数据研究工作台：本地 SQLite 知识库、历史事后统计、ECharts 可视化、离线纯随机模拟、SSE 流式 AI 解读、自动更新与 NSIS 打包分发。
+> **只做研究与演示，不投注、不售彩、不预测、不荐号。**
+
+[![CI](https://github.com/li2992193832-creator/lotterylab-workbench/actions/workflows/ci.yml/badge.svg)](https://github.com/li2992193832-creator/lotterylab-workbench/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D22-brightgreen)](https://nodejs.org)
+[![Electron](https://img.shields.io/badge/electron-45-47848F?logo=electron&logoColor=white)](https://www.electronjs.org)
+[![Vue](https://img.shields.io/badge/vue-3.5-42b883?logo=vue.js&logoColor=white)](https://vuejs.org)
+[![Tests](https://img.shields.io/badge/tests-311%20passing-brightgreen)](#九发布前测试清单)
+
+**个人技术作品集** · [English](README.en.md) · [更新日志](CHANGELOG.md) · [部署文档](docs/DEPLOY-GUIDE.md) · [贡献指南](CONTRIBUTING.md)
+
+<p align="center">
+  <img src="design-shots/social-preview.png" alt="LotteryLab 彩研工作台：Electron 45 + Vue 3.5 桌面端，本地知识库、ECharts 可视化、SSE 流式 AI 解读" width="880">
+</p>
+
 > **数据仅供研究，体验纯属演示，理性对待彩票，请前往线下正规门店购买。**
 
 > ⚠️ **免责声明（必读）**
@@ -13,6 +29,23 @@
 LotteryLab 是一个 **Electron 桌面端公开数据研究与可视化演示软件**，同时作为个人技术作品集，完整展示以下工程能力：桌面客户端开发、前端工程化、本地数据存储、数据可视化、自动更新机制、软件打包分发与 GitHub Release 发布链路。
 
 软件只做四件事：浏览官方公开开奖公告的本地留存数据、对历史样本做事后统计与可视化、在本机进行纯随机组合的模拟体验、把上述能力打包成可安装的桌面客户端。
+
+### 这个仓库能核验到什么
+
+作为一个技术作品集，下面每一条都能直接打开代码核对，不是简历上的形容词：
+
+| 能力 | 具体落点 | 可核验位置 |
+|---|---|---|
+| 桌面客户端 | Electron 45 主进程、`contextIsolation` + `sandbox` 隔离、IPC、窗口生命周期与退出清理 | `electron/main.cjs`、`electron/preload.cjs` |
+| 前端工程化 | Vue 3.5 SFC + Vite 5.4 **双形态构建**（浏览器形态 / 相对路径渲染层）、路由级懒加载、Pinia 分层 | `vite.config.js`、`src/router/`、`src/stores/` |
+| 本地数据层 | Node 内置 `node:sqlite` 建表、索引、增量写入，**零原生编译依赖** | `server/db.mjs` |
+| 数据同步 | 多数据源适配器 + 全量/单类同步 + 失败降级 + 同步日志 | `server/sync.mjs`、`server/sources/` |
+| 统计引擎 | 频次、遗漏、冷热、区间、尾数、和值等**纯函数**，独立可测 | `server/analyzer.mjs`、`shared/` |
+| 可视化 | ECharts 5 按需注册，折线 / 柱状 / 饼图 + 热力矩阵 | `src/utils/`、`src/views/` |
+| LLM 接入 | Provider 抽象、优先级自动降级、SSE 流式转发、合规提示词固化 | `server/llm/` |
+| 自动更新 | electron-updater + GitHub Release 差分（blockmap） | `package.json` `build.publish` |
+| 打包分发 | electron-builder → NSIS，自定义安装目录与快捷方式，产物 SHA-512 校验 | `package.json` `build` |
+| 质量基线 | **311 项单测**，CI 每次推送与 PR 自动跑 | `tests/`、`.github/workflows/ci.yml` |
 
 ### 合规边界（本软件明确不包含）
 
@@ -63,21 +96,18 @@ LotteryLab 是一个 **Electron 桌面端公开数据研究与可视化演示软
 
 ## 三、界面预览
 
-> 截图为本机运行实录，保留合规横幅与状态栏；界面仅用于公开数据学习与技术演示，不构成购彩建议。
+> 九个界面统一排版成一张展示板，全部为本机运行实录，保留合规横幅与状态栏；界面仅用于公开数据学习与技术演示，不构成购彩建议。
 
-**数据看板**
+<p align="center">
+  <img src="design-shots/showcase-9pages.png" alt="九个界面总览：数据看板、开奖记录、走势图表、热力统计、方案研究、数据管理、系统设置、用户协议、隐私政策" width="880">
+</p>
 
-![数据看板](design-shots/screenshots/01-dashboard.png)
+单页原图（1440×1024）在 [`design-shots/screenshots/`](design-shots/screenshots/)；展示板不是拼贴截图，而是由 `tools/make-showcase.py` 用真实截图做圆角、投影与排版合成，可本地复现：
 
-| 开奖记录 | 走势图表 | 热力统计 |
-| --- | --- | --- |
-| ![开奖记录](design-shots/screenshots/02-records.png) | ![走势图表](design-shots/screenshots/03-trend.png) | ![热力统计](design-shots/screenshots/04-heatmap.png) |
-
-| 方案研究 | 数据管理 | 系统设置 |
-| --- | --- | --- |
-| ![方案研究](design-shots/screenshots/05-schemes.png) | ![数据管理](design-shots/screenshots/06-data.png) | ![系统设置](design-shots/screenshots/07-settings.png) |
-
-另有用户协议 `/agreement`、隐私政策 `/privacy` 两个合规文档页，截图见 [`design-shots/screenshots/`](design-shots/screenshots/)。
+```bash
+pip install pillow
+python tools/make-showcase.py
+```
 
 ## 四、技术栈
 
@@ -116,7 +146,7 @@ LotteryLab 是一个 **Electron 桌面端公开数据研究与可视化演示软
 
 ## 六、本地开发
 
-环境要求：**Node.js ≥ 18**（推荐 20 LTS）；打包 Windows 客户端无需额外原生工具链。
+环境要求：**Node.js ≥ 22**（本地后端依赖内置 `node:sqlite`，低于该版本无法启动 server；本项目在 v22.23.2 上验证）；打包 Windows 客户端无需额外原生工具链。
 
 ```bash
 npm install            # 安装依赖（可用 npmmirror 加速）
@@ -191,6 +221,13 @@ Electron 启动时把知识库 SQLite 与 LLM 配置重定向到系统用户目�
 - 本软件仅用于公开数据学习、可视化研究与本地模拟体验，不构成任何购彩建议或投资参考。
 - 开源许可证：MIT（见 `LICENSE`）；署名：弈博云天；许可证不豁免上述合规免责口径。
 - 旧版会员、命理、足球、神谕等已下线模块仅在本机 `src/legacy/` 目录留底，不参与打包、不挂载路由，并已在 `.gitignore` 中排除、不随公开仓库发布；对应历史回归 `tests/legacy.test.mjs` 同样不入库、不纳入主基线 `npm test`。
+
+## 十一、联系与协作
+
+- **作者**：弈博云天（个人开发者）
+- **可承接方向**：Electron / Vue 桌面客户端、数据可视化看板、本地数据工具与离线应用、Electron 打包分发与自动更新链路、前端工程化改造
+- **联系方式**：通过本仓库 Issue 或 GitHub 主页联系；商用合作、定制开发、代码评审欢迎直接沟通
+- **二次使用**：遵循 MIT 许可，保留原作者署名与本节合规免责口径即可；如需闭源商用，请先联系作者确认授权范围
 
 ---
 
