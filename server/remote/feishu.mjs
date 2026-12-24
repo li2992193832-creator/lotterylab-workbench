@@ -116,11 +116,48 @@ async function handleCommand(text) {
   return handleAsk(t)
 }
 
+const MAX_SEEN_MESSAGES = 200
+
+/** 按 message_id 去重的 LRU（仅保留最近 limit 条） */
+export function createMessageDeduper(limit = MAX_SEEN_MESSAGES) {
+  const seen = new Set()
+  return {
+    accept(id) {
+      if (!id || seen.has(id)) return false
+      seen.add(id)
+      if (seen.size > limit) seen.delete(seen.values().next().value)
+      return true
+    }
+  }
+}
+
+const messageDeduper = createMessageDeduper()
+
+/** 只处理单聊：chat_type 缺失或非 p2p 一律拒绝（fail-closed） */
+export function isP2PChat(msg) {
+  return !!msg && msg.chat_type === 'p2p'
+}
+
+/** 可选发送者白名单：feishu.allowOpenId 为空表示不限（跟随飞书应用可见范围） */
+export function isAllowedSender(data, cfg) {
+  const allow = String(cfg?.feishu?.allowOpenId || '').trim()
+  if (!allow) return true
+  const list = allow.split(',').map((s) => s.trim()).filter(Boolean)
+  const openId = data?.sender?.sender_id?.open_id || data?.message?.sender_id?.open_id || ''
+  return !!openId && list.includes(openId)
+}
+
+/** 消息准入：文本 + 单聊 + 未重复 */
+export function acceptFeishuMessage(msg, deduper = messageDeduper) {
+  if (!msg || msg.message_type !== 'text') return false
+  if (!isP2PChat(msg)) return false
+  return deduper.accept(msg.message_id)
+}
+
 async function onMessage(data) {
   const msg = data?.message
-  if (!msg || msg.message_type !== 'text') return
-  // 安全：只处理单聊
-  if (msg.chat_type && msg.chat_type !== 'p2p') return
+  if (!acceptFeishuMessage(msg)) return
+  if (!isAllowedSender(data, loadRemoteConfig())) return
 
   let text = ''
   try {

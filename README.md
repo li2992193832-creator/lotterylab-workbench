@@ -8,7 +8,7 @@
 [![Node](https://img.shields.io/badge/node-%3E%3D22-brightgreen)](https://nodejs.org)
 [![Electron](https://img.shields.io/badge/electron-45-47848F?logo=electron&logoColor=white)](https://www.electronjs.org)
 [![Vue](https://img.shields.io/badge/vue-3.5-42b883?logo=vue.js&logoColor=white)](https://vuejs.org)
-[![Tests](https://img.shields.io/badge/tests-311%20passing-brightgreen)](#九发布前测试清单)
+[![Tests](https://img.shields.io/badge/tests-386%20passing-brightgreen)](#九发布前测试清单)
 
 **个人技术作品集** · [English](README.en.md) · [更新日志](CHANGELOG.md) · [部署文档](docs/DEPLOY-GUIDE.md) · [贡献指南](CONTRIBUTING.md)
 
@@ -45,7 +45,7 @@ LotteryLab 是一个 **Electron 桌面端公开数据研究与可视化演示软
 | LLM 接入 | Provider 抽象、优先级自动降级、SSE 流式转发、合规提示词固化 | `server/llm/` |
 | 自动更新 | electron-updater + GitHub Release 差分（blockmap） | `package.json` `build.publish` |
 | 打包分发 | electron-builder → NSIS，自定义安装目录与快捷方式，产物 SHA-512 校验 | `package.json` `build` |
-| 质量基线 | **311 项单测**，CI 每次推送与 PR 自动跑 | `tests/`、`.github/workflows/ci.yml` |
+| 质量基线 | **386 项单测**，CI 每次推送与 PR 自动跑 | `tests/`、`.github/workflows/ci.yml` |
 
 ### 合规边界（本软件明确不包含）
 
@@ -140,7 +140,7 @@ python tools/make-showcase.py
 │  ├─ utils/                 # 导出、图表、随机模拟等纯函数
 │  ├─ styles/                # 设计令牌与动效
 │  └─ main.js App.vue router/
-├─ tests/                    # 主基线回归（core / analyzer / llm / pick）
+├─ tests/                    # 主基线回归（core / analyzer / llm / pick / remote）
 ├─ build/                    # 应用图标
 ├─ docs/                     # 品牌规范与落地规划
 ├─ release/                  # 打包产物（不入库）
@@ -162,7 +162,7 @@ npm run dev            # 终端 2：前端 http://localhost:3000（/api 代理�
 npm run electron:dev
 
 # 测试
-npm test               # 全量回归（core / analyzer / llm / pick）
+npm test               # 全量回归（core / analyzer / llm / pick / remote）
 
 # 构建
 npm run build          # Web 静态产物 → dist/

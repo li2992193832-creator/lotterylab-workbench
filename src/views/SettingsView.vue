@@ -89,6 +89,10 @@
             <div v-if="qrSvg" class="remote-qr" v-html="qrSvg"></div>
           </div>
 
+          <p class="remote-hint">
+            安全提示：手机入口走局域网明文 HTTP，链接里带访问令牌（首次打开后页面会自动从地址栏清除）。请只在可信 Wi-Fi 使用，不要把链接转发给他人；怀疑泄露时点「重置」更换令牌。
+          </p>
+
           <div class="remote-field remote-field--col">
             <span class="remote-label">飞书机器人（长连接，不需要公网 IP）</span>
             <div class="remote-grid">
@@ -249,7 +253,9 @@ const notifyMsg = ref('')
 
 const FEISHU_STATUS = {
   disabled: '未启用（先填 App ID 与 Secret）',
+  incomplete: '配置不完整（缺少 App ID 或 App Secret）',
   connecting: '连接中…',
+  connected: '已连接，可在飞书里直接发消息',
   ready: '已连接，可在飞书里直接发消息',
   error: '连接出错',
   stopped: '已断开'
@@ -355,7 +361,7 @@ async function onTestNotify() {
   notifyMsg.value = '发送中…'
   try {
     const r = await remoteApi.notifyTest()
-    notifyMsg.value = r?.ok ? '测试消息已发出' : `未发送：${r?.reason || '推送未启用'}`
+    notifyMsg.value = r?.ok ? '测试消息已发出' : `未发送：${r?.error || r?.reason || '推送未启用'}`
   } catch (err) {
     notifyMsg.value = err.message
   }

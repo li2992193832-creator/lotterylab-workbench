@@ -67,10 +67,13 @@
           v-model:value="draft.apiKey"
           type="password"
           show-password-on="click"
-          placeholder="API Key（本地 Ollama 可留空）"
+          :placeholder="draft.hasApiKey ? '已保存，留空表示不改' : 'API Key（本地 Ollama 可留空）'"
           size="small"
           style="margin-top: 8px"
         />
+        <div v-if="draft.hasApiKey && !draft.apiKey" class="mode-desc xc-muted" style="margin-top: 6px">
+          服务端已保存 Key（不回显）；留空保存不会覆盖，填入新值则替换。
+        </div>
         <div class="cfg-row" style="margin-top: 8px">
           <span class="xc-muted">温度</span>
           <n-input-number v-model:value="draft.temperature" :min="0" :max="2" :step="0.1" size="small" style="width: 120px" />
@@ -128,9 +131,10 @@
           size="small"
           :type="recording ? 'error' : 'default'"
           :loading="recognizing"
-          :disabled="llm.loading"
+          :disabled="!voiceSupported || llm.loading"
           @click="toggleRecord"
         >{{ recording ? '⏹ 停止并转写' : '🎤 语音输入' }}</n-button>
+        <span v-if="!voiceSupported" class="xc-muted">当前系统不支持本地语音识别（仅 Windows）</span>
         <n-button size="small" quaternary @click="toggleSpeak">
           {{ speakOn ? '🔊 自动朗读：开' : '🔈 自动朗读：关' }}
         </n-button>
@@ -221,22 +225,31 @@ onMounted(async () => {
   } catch {
     presets.value = []
   }
+  try {
+    const info = await voiceApi.info()
+    voiceSupported.value = !!info?.supported
+  } catch {
+    voiceSupported.value = false
+  }
 })
 
 function onPickPreset(key) {
   presetPick.value = null
   const p = presets.value.find((x) => x.key === key)
   if (!p) return
+  const existing = llm.providers.find((x) => x.key === p.key)
   draft.value = {
     key: p.key,
     name: p.name,
     type: p.type,
     baseURL: p.baseURL,
     apiKey: '',
+    hasApiKey: !!existing?.hasApiKey,
     model: p.model,
     temperature: p.temperature ?? 0.6,
     priority: p.priority ?? 10,
-    enabled: true
+    // 云端模板没有 Key 保持 disabled；本机 Ollama 无鉴权可自动启用
+    enabled: existing ? existing.enabled : p.type === 'ollama'
   }
   modelOptions.value = p.model ? [{ label: p.model, value: p.model }] : []
   cfgOpen.value = true
@@ -248,6 +261,7 @@ function onPickPreset(key) {
 }
 
 /* ---------- 语音输入（离线识别） ---------- */
+const voiceSupported = ref(false)
 const recording = ref(false)
 const recognizing = ref(false)
 const speakOn = ref(localStorage.getItem('ll_tts') === '1')
@@ -256,6 +270,7 @@ let mediaChunks = []
 let recordTimer = null
 
 async function toggleRecord() {
+  if (!voiceSupported.value) return
   if (recording.value) {
     if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop()
     return
@@ -419,7 +434,8 @@ function onPickEdit(value) {
   }
   const p = llm.providers.find((x) => x.key === value)
   if (p) {
-    draft.value = { ...p }
+    // 服务端不回显明文 Key，编辑时留空表示不修改
+    draft.value = { ...p, apiKey: '' }
     modelOptions.value = p.model ? [{ label: p.model, value: p.model }] : []
   }
 }
@@ -448,9 +464,15 @@ async function onListModels() {
 }
 
 function onSave() {
+  const payload = { ...draft.value }
+  // 云端填入新 Key 即视为启用；留空且未保存过 Key 时服务端也会强制 disabled
+  if (payload.type !== 'ollama' && payload.apiKey) payload.enabled = true
+  delete payload.hasApiKey
   llm
-    .upsertProvider(draft.value)
+    .upsertProvider(payload)
     .then(() => {
+      const saved = llm.providers.find((x) => x.key === payload.key)
+      if (saved) draft.value = { ...saved, apiKey: '' }
       testMsg.value = '已保存'
       testOk.value = true
       message.success('模型配置已保存')

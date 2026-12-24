@@ -137,10 +137,10 @@ npm install
 npm test
 ```
 
-预期四组全部通过：
+预期五组全部通过：
 
 ```
-core 51 / analyzer 168 / llm 39 / pick 53，共 311 项，0 失败
+core 51 / analyzer 168 / llm 39 / pick 53 / remote 75，共 386 项，0 失败
 ```
 
 也可单独跑某一组：
@@ -150,6 +150,7 @@ npm run test:core
 npm run test:analyzer
 npm run test:llm
 npm run test:pick
+npm run test:remote
 ```
 
 ### B5. 开发运行（两种形态）
@@ -275,7 +276,7 @@ git push -u origin main
 
 ### C6. 发布前必查
 
-- [ ] `npm test` 四组全绿（311 项）；
+- [ ] `npm test` 五组全绿（386 项）；
 - [ ] `latest.yml` 的 `size` / `sha512` 与磁盘 exe 完全一致；
 - [ ] 未提交证书、API Key、本地数据库、日志、备份；
 - [ ] 免责声明在软件内、README、Release 页三处一致；

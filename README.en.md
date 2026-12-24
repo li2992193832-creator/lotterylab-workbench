@@ -44,7 +44,7 @@ python tools/make-showcase.py
 | Frontend | Vue 3.5 · Vite 5.4 · Pinia · Vue Router · Naive UI · ECharts 5 · Less |
 | Local backend | Node.js with built-in `node:sqlite` (zero native build deps), SSE streaming proxy |
 | Desktop shell | Electron 45 · electron-builder · electron-updater |
-| Tests | Node built-in test runner — 311 cases across core / analyzer / llm / pick |
+| Tests | Node built-in test runner — 386 cases across core / analyzer / llm / pick / remote |
 
 ## Architecture
 
@@ -80,7 +80,7 @@ npm run dev      # terminal 2 — frontend on http://localhost:3000
 # Desktop form
 npm run electron:dev
 
-# Tests (311 cases)
+# Tests (386 cases)
 npm test
 
 # Build

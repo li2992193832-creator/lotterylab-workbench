@@ -28,10 +28,22 @@
 
 - 版本号 1.0.1 → 1.1.0；安装包改为随包携带飞书 SDK 运行时依赖。
 - 飞书 SDK 改为运行时按需加载，缺包时只影响飞书通道，不影响工作台启动。
+- 新增 `tests/remote.test.mjs`（75 条断言，7 组：authorize/Origin、远程只读+CORS、脱敏、readBody、飞书、webhook、空 Key），并加入 `npm test` 与 `npm run test:remote`。
+
+### 安全与缺陷修复
+
+- 远程令牌最小权限：非回环（及回环但带非白名单 Origin）请求只允许只读 GET 端点（/api/health、/api/types、/api/knowledge/status、/api/draws、/api/stats、/api/llm/presets、/api/llm/providers、/api/llm/models、/api/voice/info）与 `POST /api/llm/chat`，其余（同步、Provider 增删改、默认切换、测试连通、ASR、远程设置）一律 403。
+- CORS 收紧：移除 `Access-Control-Allow-Origin: *`，仅对白名单 Origin（`null`、`file://`、本机开发端口）回显；POST/DELETE 必须为 `application/json`，否则 415；OPTIONS 预检非白名单 Origin 返回 403。
+- Provider 输出统一脱敏：不再回显 `apiKey` 明文，改用 `hasApiKey`；编辑表单留空保存不会覆盖已保存的 Key，云端模板无 Key 保持 disabled；测试连通沿用服务端已存 Key。
+- 请求体按字节计数，超限（普通 12MB / ASR 8MB）立即停止累积、销毁请求并返回 413 类错误；ASR 增加随机临时文件名、并发上限 2 与音频大小上限，并修复中文引擎缺失提示分支。
+- 手机页首次读取 `?token=` 后立即用 `history.replaceState` 清除地址栏令牌；令牌比较改为 SHA-256 定长摘要后再 `timingSafeEqual`，不再因多字节令牌抛异常。
+- 飞书只处理 `chat_type === 'p2p'`（缺失也拒绝），按 `message_id` 去重（LRU 200），新增可选 `feishu.allowOpenId` 发送者白名单。
+- 推送 webhook 校验协议与 DNS 解析结果，拒绝私网/回环/链路本地/云元数据地址，不跟随重定向。
+- 语音按钮按 `/api/voice/info` 能力降级；飞书状态表补齐 `connected` / `incomplete` 中文文案。
 
 ### 质量基线
 
-`npm test` 四组共 311 项全绿：core 51 / analyzer 168 / llm 39 / pick 53。
+`npm test` 五组共 386 项全绿：core 51 / analyzer 168 / llm 39 / pick 53 / remote 75。
 
 ### 已知限制
 

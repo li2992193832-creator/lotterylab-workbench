@@ -182,6 +182,17 @@ export function loadConfig() {
   return readConfigFile()
 }
 
+/** 对外输出用的脱敏副本：不暴露 apiKey 明文，只给出是否已保存 */
+export function publicProvider(provider) {
+  if (!provider || typeof provider !== 'object') return provider
+  const { apiKey, ...rest } = provider
+  return { ...rest, hasApiKey: !!apiKey }
+}
+
+export function publicConfig(cfg) {
+  return { ...cfg, providers: (cfg?.providers || []).map(publicProvider) }
+}
+
 export function saveConfig(cfg) {
   fs.mkdirSync(path.dirname(DEFAULT_CONFIG_PATH), { recursive: true })
   fs.writeFileSync(DEFAULT_CONFIG_PATH, JSON.stringify(cfg, null, 2), 'utf8')
@@ -237,7 +248,13 @@ export function upsertProvider(input) {
   const clean = sanitizeProvider(input)
   const cfg = loadConfig()
   const idx = cfg.providers.findIndex((p) => p.key === clean.key)
-  if (idx >= 0) cfg.providers[idx] = { ...cfg.providers[idx], ...clean }
+  const prev = idx >= 0 ? cfg.providers[idx] : null
+  // 留空表示「不修改已保存的 Key」，避免快速添加/留空保存把旧 Key 清空
+  if (prev && !clean.apiKey) clean.apiKey = prev.apiKey || ''
+  // 云端模板没有 Key 不进入候选链；Ollama 这类无鉴权本地端点可自动启用
+  const isLocalNoAuth = clean.type === 'ollama'
+  if (!isLocalNoAuth && !clean.apiKey) clean.enabled = false
+  if (idx >= 0) cfg.providers[idx] = { ...prev, ...clean }
   else cfg.providers.push(clean)
   cfg.removedBuiltins = (cfg.removedBuiltins || []).filter((k) => k !== clean.key)
   if (!cfg.defaultProvider) cfg.defaultProvider = clean.key

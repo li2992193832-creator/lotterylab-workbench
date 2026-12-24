@@ -83,7 +83,15 @@ export function renderMobilePage() {
 (function(){
   var KEY='ll_remote_token';
   var qs=new URLSearchParams(location.search);
-  if(qs.get('token')) localStorage.setItem(KEY,qs.get('token'));
+  if(qs.get('token')){
+    localStorage.setItem(KEY,qs.get('token'));
+    // 首次读取后立即把地址栏里的 token 去掉，避免留在浏览历史里
+    try{
+      var clean=new URL(location.href);
+      clean.searchParams.delete('token');
+      history.replaceState(null,'',clean.pathname+(clean.search||'')+clean.hash);
+    }catch(e){}
+  }
   var token=localStorage.getItem(KEY)||'';
   if(!token){
     var t=prompt('请输入手机访问令牌（在电脑端设置页查看）');

@@ -34,7 +34,8 @@ function normalize(raw) {
     feishu: {
       appId: String(feishu.appId || ''),
       appSecret: String(feishu.appSecret || ''),
-      enabled: feishu.enabled === true
+      enabled: feishu.enabled === true,
+      allowOpenId: String(feishu.allowOpenId || '')
     },
     notify: {
       channel: String(notify.channel || ''),
@@ -83,23 +84,59 @@ export function isLoopback(req) {
   return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1'
 }
 
+/**
+ * 允许跨域访问本站的页面来源（白名单）：
+ * Electron file:// 渲染进程的 Origin 是字符串 "null"；开发/预览用本机页面。
+ * 白名单之外一律不回显 ACAO，并且即使来自回环也按远程请求处理。
+ */
+const ALLOWED_ORIGINS = new Set([
+  'null',
+  'file://',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'http://localhost:4173',
+  'http://127.0.0.1:4173'
+])
+
+export function isAllowedOrigin(origin) {
+  const o = String(origin ?? '').trim().toLowerCase()
+  if (!o) return true
+  return ALLOWED_ORIGINS.has(o)
+}
+
+/** 需要回显 ACAO 的值；不在白名单或没有 Origin 时返回空串 */
+export function corsOriginFor(req) {
+  const raw = req?.headers?.origin
+  if (typeof raw !== 'string' || !raw.trim()) return ''
+  return ALLOWED_ORIGINS.has(raw.trim().toLowerCase()) ? raw.trim() : ''
+}
+
+/** 回环且来源受信才算本地，其余（含回环 + 非白名单 Origin）按远程处理 */
+export function isRemoteRequest(req) {
+  return !isLoopback(req) || !isAllowedOrigin(req?.headers?.origin)
+}
+
 /** 从请求中提取令牌（Header 或 query） */
 export function extractToken(req, params) {
-  const header = req.headers['x-remote-token']
+  const header = req?.headers?.['x-remote-token']
   if (header) return String(header)
   if (params && params.get('token')) return params.get('token')
   return ''
 }
 
-/** 校验请求是否被允许：回环放行，其余必须令牌匹配 */
+/** 校验请求是否被允许：可信回环放行，其余必须令牌匹配 */
 export function authorize(req, params) {
-  if (isLoopback(req)) return true
+  if (!isRemoteRequest(req)) return true
   const cfg = loadRemoteConfig()
   if (cfg.allowLan === false) return false
   const given = extractToken(req, params)
-  if (!given || given.length !== cfg.token.length) return false
-  // 定长比较，避免时序侧信道
-  return crypto.timingSafeEqual(Buffer.from(given), Buffer.from(cfg.token))
+  if (!given) return false
+  // 两端先做 SHA-256 得到定长 32 字节再比较：多字节令牌不会触发 RangeError
+  const a = crypto.createHash('sha256').update(String(given), 'utf8').digest()
+  const b = crypto.createHash('sha256').update(String(cfg.token), 'utf8').digest()
+  return crypto.timingSafeEqual(a, b)
 }
 
 /** 本机局域网 IPv4 列表（用于在设置页展示手机可访问地址） */

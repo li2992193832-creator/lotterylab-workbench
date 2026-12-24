@@ -36,11 +36,12 @@
     "server": "node server/index.mjs",
     "electron:dev": "node electron/dev.cjs",
     "electron:build": "cross-env LOCALAPPDATA=F:/.tool-cache/localappdata ELECTRON_CACHE=F:/.tool-cache/electron ELECTRON_BUILDER_CACHE=F:/.tool-cache/electron-builder ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/ ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ npm run build:electron && electron-builder",
-    "test": "node tests/core.test.mjs && node tests/analyzer.test.mjs && node tests/llm.test.mjs && node tests/pick.test.mjs",
+    "test": "node tests/core.test.mjs && node tests/analyzer.test.mjs && node tests/llm.test.mjs && node tests/pick.test.mjs && node tests/remote.test.mjs",
     "test:core": "node tests/core.test.mjs",
     "test:analyzer": "node tests/analyzer.test.mjs",
     "test:llm": "node tests/llm.test.mjs",
     "test:pick": "node tests/pick.test.mjs",
+    "test:remote": "node tests/remote.test.mjs",
     "serve": "npx --yes serve dist -l 4173"
   },
   "dependencies": {

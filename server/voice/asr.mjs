@@ -6,10 +6,24 @@
  * System.Speech 识别，识别完立即删除临时文件。
  */
 import { spawn } from 'node:child_process'
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+/** ASR 允许的最大 base64 音频长度（字符）与并发上限 */
+export const MAX_ASR_BASE64 = 8e6
+export const MAX_ASR_CONCURRENCY = 2
+export const NO_ZH_ENGINE_MSG = '系统未安装中文语音识别引擎，请在系统设置里添加中文语音'
+
+let activeRuns = 0
+
+function asrError(message, statusCode = 400) {
+  const err = new Error(message)
+  err.statusCode = statusCode
+  return err
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const SCRIPT = path.join(__dirname, 'windows-asr.ps1')
@@ -36,7 +50,7 @@ function runPs(wavPath, timeoutMs = 60000) {
     let err = ''
     const timer = setTimeout(() => {
       child.kill()
-      reject(new Error('语音识别超时，请缩短说话时长'))
+      reject(asrError('语音识别超时，请缩短说话时长', 504))
     }, timeoutMs)
 
     child.stdout.on('data', (d) => {
@@ -48,6 +62,11 @@ function runPs(wavPath, timeoutMs = 60000) {
     child.on('close', (code) => {
       clearTimeout(timer)
       if (code !== 0) {
+        // 引擎缺失时脚本会先往 stdout 写标记再以非零退出，必须先识别这个分支
+        if (out.includes('__NO_ZH_ENGINE__')) {
+          reject(asrError(NO_ZH_ENGINE_MSG, 501))
+          return
+        }
         reject(new Error(`识别引擎退出（${code}）：${String(err).slice(0, 200)}`))
         return
       }
@@ -91,18 +110,25 @@ export function normalizeTerm(text) {
  * @returns {Promise<string>}
  */
 export async function transcribeWavBase64(b64) {
-  if (!asrSupported()) throw new Error('当前系统不支持本地语音识别（仅 Windows）')
+  if (!asrSupported()) throw asrError('当前系统不支持本地语音识别（仅 Windows）', 501)
 
-  const buf = Buffer.from(String(b64 || ''), 'base64')
-  if (buf.length < 2048) throw new Error('录音太短，请多说一会儿')
+  const raw = String(b64 || '')
+  if (raw.length > MAX_ASR_BASE64) throw asrError('录音文件过大，请缩短说话时长', 413)
 
-  const tmp = path.join(os.tmpdir(), `lotterylab-asr-${Date.now()}.wav`)
-  fs.writeFileSync(tmp, buf)
+  const buf = Buffer.from(raw, 'base64')
+  if (buf.length < 2048) throw asrError('录音太短，请多说一会儿')
+  if (activeRuns >= MAX_ASR_CONCURRENCY) throw asrError('语音识别忙，请稍后再试', 503)
+
+  // 随机临时文件名，避免并发/撞名；结束后 await 清理
+  const tmp = path.join(os.tmpdir(), `lotterylab-asr-${crypto.randomUUID()}.wav`)
+  activeRuns += 1
   try {
+    await fs.promises.writeFile(tmp, buf)
     const text = await runPs(tmp)
-    if (text === '__NO_ZH_ENGINE__') throw new Error('系统未安装中文语音识别引擎，请在系统设置里添加中文语音')
+    if (text === '__NO_ZH_ENGINE__' || text.includes('__NO_ZH_ENGINE__')) throw asrError(NO_ZH_ENGINE_MSG, 501)
     return normalizeTerm(text)
   } finally {
-    fs.unlink(tmp, () => {})
+    activeRuns -= 1
+    await fs.promises.rm(tmp, { force: true }).catch(() => {})
   }
 }
