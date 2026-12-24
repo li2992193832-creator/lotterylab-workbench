@@ -82,6 +82,7 @@ async function parseSseStream(resp, onDelta) {
 }
 
 export const llmApi = {
+  presets: () => request('/api/llm/presets'),
   providers: () => request('/api/llm/providers'),
   upsertProvider: (provider) =>
     request('/api/llm/providers', { method: 'POST', body: JSON.stringify(provider) }),
@@ -118,4 +119,20 @@ export const llmApi = {
     const final = await parseSseStream(resp, onDelta)
     return final || { content: '' }
   }
+}
+
+export const voiceApi = {
+  info: () => request('/api/voice/info'),
+  // audio 为 base64 的 16kHz/单声道/16bit WAV
+  asr: (audio) => request('/api/voice/asr', { method: 'POST', body: JSON.stringify({ audio }) })
+}
+
+export const remoteApi = {
+  info: () => request('/api/remote/info'),
+  config: (patch) => request('/api/remote/config', { method: 'POST', body: JSON.stringify(patch) }),
+  rotate: () => request('/api/remote/rotate', { method: 'POST' }),
+  feishuState: () => request('/api/remote/feishu/state'),
+  feishuRestart: () => request('/api/remote/feishu/restart', { method: 'POST' }),
+  feishuStop: () => request('/api/remote/feishu/stop', { method: 'POST' }),
+  notifyTest: () => request('/api/remote/notify/test', { method: 'POST' })
 }

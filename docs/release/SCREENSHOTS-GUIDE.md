@@ -51,7 +51,7 @@
 
 ## 五、复现截图步骤
 
-前置：Node.js ≥ 18，本机已安装 Chrome 或 Edge。
+前置：Node.js ≥ 22，本机已安装 Chrome 或 Edge。
 
 ```powershell
 # 终端 1：本地后端（127.0.0.1:3001，启动自动同步公开数据）

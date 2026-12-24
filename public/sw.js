@@ -11,7 +11,7 @@
  * 升级方式：修改下面的 VERSION 即可让旧缓存整体失效。
  */
 
-const VERSION = 'v1.0.1'
+const VERSION = 'v1.1.0'
 const SHELL_CACHE = 'xc-shell-' + VERSION
 const ASSET_CACHE = 'xc-assets-' + VERSION
 const RUNTIME_CACHE = 'xc-runtime-' + VERSION

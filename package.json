@@ -1,6 +1,6 @@
 {
   "name": "lotterylab-workbench",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "author": "弈博云天",
   "license": "MIT",
@@ -44,11 +44,13 @@
     "serve": "npx --yes serve dist -l 4173"
   },
   "dependencies": {
+    "@larksuiteoapi/node-sdk": "^1.78.0",
     "echarts": "^5.5.1",
     "html2canvas": "^1.4.1",
     "jspdf": "^2.5.2",
     "naive-ui": "^2.40.4",
     "pinia": "^2.2.6",
+    "qrcode": "^1.5.4",
     "vue": "^3.5.13",
     "vue-router": "^4.4.5"
   },
@@ -79,6 +81,18 @@
       "!electron/**/*.bak2",
       "!electron/**/*.bak3",
       "build/**",
+      "node_modules/**",
+      "!node_modules/.bin/**",
+      "!node_modules/.cache/**",
+      "!node_modules/echarts/**",
+      "!node_modules/naive-ui/**",
+      "!node_modules/jspdf/**",
+      "!node_modules/html2canvas/**",
+      "!node_modules/qrcode/**",
+      "!node_modules/vue/**",
+      "!node_modules/vue-router/**",
+      "!node_modules/pinia/**",
+      "!node_modules/@vue/**",
       "package.json"
     ],
     "win": {

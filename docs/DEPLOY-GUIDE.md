@@ -91,7 +91,7 @@ SHA-512：C50FVONRQLcJf3EdmT4RC1+cE8rbwbQ9mnj1QkRr22YagaXXnCG5EGB9z4scGmnnnbnKK6
 
 | 工具 | 版本要求 | 说明 |
 |------|----------|------|
-| Node.js | ≥ 18（推荐 20 LTS；本机验证 v22.23.2） | 运行后端、前端构建与打包 |
+| Node.js | **≥ 22**（本机验证 v22.23.2） | 运行后端、前端构建与打包；后端使用 Node 内置 `node:sqlite`，18 / 20 均不支持该模块 |
 | npm | 随 Node 自带 | 包管理 |
 | Git | 任意近期版本 | 拉取 / 推送源码（仅用 ZIP 源码可不需要） |
 

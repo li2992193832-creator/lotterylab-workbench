@@ -75,3 +75,8 @@ tools/_check-interact.mjs
 tools/_check-render.mjs
 tools/_dump-sample.mjs
 tools/build-star-map.mjs
+
+# v1.1.0 本机调试残留（语音/远程/模型探针脚本与临时采样，不随公开仓库发布）
+.tmp-*
+.msg*.txt
+tools/_*

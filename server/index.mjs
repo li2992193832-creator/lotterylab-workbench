@@ -14,10 +14,13 @@ import http from 'node:http'
 import { pathToFileURL } from 'node:url'
 import { handleRequest } from './api.mjs'
 import { syncAll } from './sync.mjs'
+import { lanAddresses } from './remote/auth.mjs'
+import { startFeishu, stopFeishu } from './remote/feishu.mjs'
 import { REGISTRY } from '../shared/registry.mjs'
 
 const DEFAULT_PORT = Number(process.env.XC_PORT || 3001)
-const DEFAULT_HOST = process.env.XC_HOST || '127.0.0.1'
+// 默认监听全部网卡：手机在同一 WiFi 下可直接访问；跨网访问靠访问令牌与飞书长连接。
+const DEFAULT_HOST = process.env.XC_HOST || '0.0.0.0'
 
 /**
  * 启动后端服务（Electron 主进程与 CLI 共用）
@@ -40,6 +43,18 @@ export async function startServer(options = {}) {
 
   await new Promise((resolve) => server.listen(port, host, resolve))
   console.log(`[xc-kb] 知识库后端已启动: http://${host}:${port}`)
+  const lan = lanAddresses()
+  if (lan.length) {
+    console.log(`[xc-kb] 手机访问入口: ${lan.map((a) => `http://${a.address}:${port}/m`).join('  ')}（需带访问令牌）`)
+  }
+
+  // 飞书长连接：未配置或未启用时只记录状态，不阻塞启动
+  startFeishu()
+    .then((st) => {
+      if (st.status === 'connected') console.log('[feishu] 长连接已建立')
+      else if (st.status === 'error') console.warn(`[feishu] ${st.message}`)
+    })
+    .catch((err) => console.warn('[feishu] 启动失败：', err instanceof Error ? err.message : err))
   console.log(`[xc-kb] 已接入彩种: ${REGISTRY.map((t) => t.name).join(' / ')}`)
 
   if (syncOnStart) {
@@ -68,6 +83,11 @@ export async function startServer(options = {}) {
   const stop = () => {
     if (timer) clearInterval(timer)
     timer = null
+    try {
+      stopFeishu()
+    } catch {
+      /* 忽略 */
+    }
     server.close()
   }
 

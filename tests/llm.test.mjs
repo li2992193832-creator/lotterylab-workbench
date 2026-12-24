@@ -44,10 +44,10 @@ function ok(cond, name, extra = '') {
 console.log('\n1. Provider 配置读写与校验')
 {
   const cfg0 = loadConfig()
-  ok(cfg0.providers.length === 4, '默认内置本机 + 三个云端模板')
+  ok(cfg0.providers.length === 10, '默认内置本机 + 九个云端模板')
   ok(cfg0.defaultProvider === 'local-ollama', '默认指向本地 Ollama')
   const order = cfg0.providers.map((p) => `${p.key}:${p.priority}`).join(',')
-  ok(order === 'local-ollama:0,moyu-gateway:10,minimax-cloud:20,deepseek-cloud:30', '内置模板按成本优先级编排')
+  ok(order === 'local-ollama:0,moyu-gateway:10,minimax-cloud:20,deepseek-cloud:30,zhipu-glm:40,openai-cloud:50,qwen-dashscope:60,moonshot-kimi:70,siliconflow:80,gemini-openai:90', '内置模板按成本优先级编排')
   ok(cfg0.providers.filter((p) => p.key !== 'local-ollama').every((p) => p.enabled === false), '云端模板未填密钥前禁用')
 
   upsertProvider({
@@ -60,7 +60,7 @@ console.log('\n1. Provider 配置读写与校验')
     temperature: 0.8
   })
   const cfg1 = loadConfig()
-  ok(cfg1.providers.length === 5, '新增自定义 Provider 后数量为 5')
+  ok(cfg1.providers.length === 11, '新增自定义 Provider 后数量为 11')
   const ds = cfg1.providers.find((p) => p.key === 'custom-cloud')
   ok(ds.model === 'deepseek-chat' && ds.apiKey === 'sk-test', '字段正确落盘')
 
@@ -72,7 +72,7 @@ console.log('\n1. Provider 配置读写与校验')
 
   removeProvider('custom-cloud')
   const cfg2 = loadConfig()
-  ok(cfg2.providers.length === 4 && cfg2.defaultProvider === 'local-ollama', '删除自定义后回退默认')
+  ok(cfg2.providers.length === 10 && cfg2.defaultProvider === 'local-ollama', '删除自定义后回退默认')
 
   // 删除内置模板后记入 removedBuiltins，重启不回补；重新保存后解除记录
   removeProvider('minimax-cloud')

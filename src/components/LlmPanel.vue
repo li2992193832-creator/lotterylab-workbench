@@ -28,6 +28,17 @@
       <!-- 配置区 -->
       <div v-if="cfgOpen" class="cfg xc-card">
         <div class="cfg-row">
+          <span class="xc-muted">快速添加</span>
+          <n-select
+            :value="presetPick"
+            :options="presetOptions"
+            size="small"
+            placeholder="选平台，自动填好地址与模型"
+            style="flex: 1"
+            @update:value="onPickPreset"
+          />
+        </div>
+        <div class="cfg-row">
           <span class="xc-muted">配置项</span>
           <n-select
             :value="draft.key || '__new__'"
@@ -115,6 +126,16 @@
       <div class="composer-extra">
         <n-button
           size="small"
+          :type="recording ? 'error' : 'default'"
+          :loading="recognizing"
+          :disabled="llm.loading"
+          @click="toggleRecord"
+        >{{ recording ? '⏹ 停止并转写' : '🎤 语音输入' }}</n-button>
+        <n-button size="small" quaternary @click="toggleSpeak">
+          {{ speakOn ? '🔊 自动朗读：开' : '🔈 自动朗读：关' }}
+        </n-button>
+        <n-button
+          size="small"
           quaternary
           :disabled="!typeKey || llm.loading"
           @click="onReport"
@@ -127,7 +148,7 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick, watch } from 'vue'
+import { ref, computed, nextTick, watch, onMounted } from 'vue'
 import {
   NDrawer,
   NDrawerContent,
@@ -139,7 +160,7 @@ import {
   useMessage
 } from 'naive-ui'
 import { useLlmStore } from '@/stores/llm'
-import { llmApi } from '@/api/client'
+import { llmApi, voiceApi } from '@/api/client'
 import { exportTxt } from '@/utils/exporter'
 
 const props = defineProps({
@@ -182,6 +203,194 @@ const emptyDraft = () => ({
   enabled: true
 })
 const draft = ref(emptyDraft())
+
+/* ---------- 平台预设：一键填好地址与模型，只需贴 Key ---------- */
+const presets = ref([])
+const presetPick = ref(null)
+const presetOptions = computed(() =>
+  presets.value.map((p) => ({
+    label: `${p.name}（${p.model || '自定义'}）`,
+    value: p.key
+  }))
+)
+
+onMounted(async () => {
+  try {
+    const res = await llmApi.presets()
+    presets.value = res.presets || []
+  } catch {
+    presets.value = []
+  }
+})
+
+function onPickPreset(key) {
+  presetPick.value = null
+  const p = presets.value.find((x) => x.key === key)
+  if (!p) return
+  draft.value = {
+    key: p.key,
+    name: p.name,
+    type: p.type,
+    baseURL: p.baseURL,
+    apiKey: '',
+    model: p.model,
+    temperature: p.temperature ?? 0.6,
+    priority: p.priority ?? 10,
+    enabled: true
+  }
+  modelOptions.value = p.model ? [{ label: p.model, value: p.model }] : []
+  cfgOpen.value = true
+  testOk.value = false
+  testMsg.value =
+    p.type === 'ollama'
+      ? '本机模式：确认已运行 ollama serve，Key 可留空'
+      : '已填好平台地址与模型，粘贴 API Key 后点「保存」'
+}
+
+/* ---------- 语音输入（离线识别） ---------- */
+const recording = ref(false)
+const recognizing = ref(false)
+const speakOn = ref(localStorage.getItem('ll_tts') === '1')
+let mediaRecorder = null
+let mediaChunks = []
+let recordTimer = null
+
+async function toggleRecord() {
+  if (recording.value) {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop()
+    return
+  }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    message.error('当前环境不支持录音')
+    return
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }
+    })
+    mediaChunks = []
+    mediaRecorder = new MediaRecorder(stream)
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size) mediaChunks.push(e.data)
+    }
+    mediaRecorder.onstop = async () => {
+      stream.getTracks().forEach((t) => t.stop())
+      recording.value = false
+      clearTimeout(recordTimer)
+      const blob = new Blob(mediaChunks, { type: mediaChunks[0]?.type || 'audio/webm' })
+      mediaChunks = []
+      await handleAudio(blob)
+    }
+    mediaRecorder.start()
+    recording.value = true
+    recordTimer = setTimeout(() => {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop()
+    }, 30000)
+  } catch (err) {
+    recording.value = false
+    message.error(`无法访问麦克风：${err.message}`)
+  }
+}
+
+async function handleAudio(blob) {
+  if (!blob.size) return
+  recognizing.value = true
+  try {
+    const wav = await blobToWav16k(blob)
+    const b64 = arrayBufferToBase64(wav)
+    const res = await voiceApi.asr(b64)
+    const text = String(res?.text || '').trim()
+    if (!text) {
+      message.warning('没听清，再说一次试试')
+      return
+    }
+    input.value = input.value ? `${input.value} ${text}` : text
+    message.success('已转成文字，可直接修改后发送')
+  } catch (err) {
+    message.error(`语音识别失败：${err.message}`)
+  } finally {
+    recognizing.value = false
+  }
+}
+
+async function blobToWav16k(blob) {
+  const buf = await blob.arrayBuffer()
+  const AC = window.AudioContext || window.webkitAudioContext
+  const ctx = new AC()
+  const decoded = await ctx.decodeAudioData(buf)
+  await ctx.close()
+  const rate = 16000
+  const frames = Math.max(1, Math.ceil(decoded.duration * rate))
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext
+  const off = new OAC(1, frames, rate)
+  const src = off.createBufferSource()
+  src.buffer = decoded
+  src.connect(off.destination)
+  src.start()
+  const rendered = await off.startRendering()
+  return encodeWav(rendered.getChannelData(0), rate)
+}
+
+function encodeWav(samples, sampleRate) {
+  const len = samples.length
+  const buffer = new ArrayBuffer(44 + len * 2)
+  const view = new DataView(buffer)
+  const writeStr = (off, s) => {
+    for (let i = 0; i < s.length; i += 1) view.setUint8(off + i, s.charCodeAt(i))
+  }
+  writeStr(0, 'RIFF')
+  view.setUint32(4, 36 + len * 2, true)
+  writeStr(8, 'WAVE')
+  writeStr(12, 'fmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true)
+  view.setUint32(24, sampleRate, true)
+  view.setUint32(28, sampleRate * 2, true)
+  view.setUint16(32, 2, true)
+  view.setUint16(34, 16, true)
+  writeStr(36, 'data')
+  view.setUint32(40, len * 2, true)
+  let o = 44
+  for (let i = 0; i < len; i += 1) {
+    const s = Math.max(-1, Math.min(1, samples[i]))
+    view.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true)
+    o += 2
+  }
+  return buffer
+}
+
+function arrayBufferToBase64(buf) {
+  const bytes = new Uint8Array(buf)
+  let bin = ''
+  const step = 0x8000
+  for (let i = 0; i < bytes.length; i += step) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + step))
+  }
+  return btoa(bin)
+}
+
+/* ---------- 朗读 ---------- */
+function toggleSpeak() {
+  speakOn.value = !speakOn.value
+  localStorage.setItem('ll_tts', speakOn.value ? '1' : '0')
+  if (!speakOn.value && window.speechSynthesis) window.speechSynthesis.cancel()
+  message.info(speakOn.value ? '已开启：回答完成后自动朗读' : '已关闭自动朗读')
+}
+
+function speak(text) {
+  if (!speakOn.value || !text) return
+  if (!window.speechSynthesis) return
+  try {
+    window.speechSynthesis.cancel()
+    const u = new SpeechSynthesisUtterance(String(text).slice(0, 800))
+    u.lang = 'zh-CN'
+    u.rate = 1.05
+    window.speechSynthesis.speak(u)
+  } catch {
+    /* 朗读失败不影响主流程 */
+  }
+}
 
 const providerOptions = computed(() =>
   llm.providers.map((p) => ({ label: `${p.name}（${p.model}）`, value: p.key }))
@@ -292,12 +501,16 @@ async function onSend() {
   input.value = ''
   await llm.send(text, { typeKey: props.typeKey, window: props.window })
   await nextTick(scrollBottom)
+  const last = llm.messages[llm.messages.length - 1]
+  if (last && last.role === 'assistant' && !last.isError) speak(last.content)
 }
 
 async function onReport() {
   if (!props.typeKey || llm.loading) return
   await llm.generateReport({ typeKey: props.typeKey, window: props.window })
   await nextTick(scrollBottom)
+  const last = llm.messages[llm.messages.length - 1]
+  if (last && last.role === 'assistant' && !last.isError) speak(last.content)
 }
 
 async function onCopy(content) {

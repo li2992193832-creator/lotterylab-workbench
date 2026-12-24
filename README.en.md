@@ -92,13 +92,15 @@ Full walkthrough: [`docs/DEPLOY-GUIDE.md`](docs/DEPLOY-GUIDE.md).
 
 ## LLM panel
 
-Pluggable providers with priority-based fallback — local Ollama by default, plus built-in MiniMax / DeepSeek / gateway presets and any OpenAI-compatible endpoint (custom `baseURL` + key + model). Keys stay on your machine and are never uploaded. The system prompt is fixed to objective description of historical statistics only.
+Pluggable providers with priority-based fallback — local Ollama by default, plus 10 built-in templates (Ollama, MiniMax, DeepSeek, Zhipu GLM, OpenAI, Qwen/DashScope, Kimi, SiliconFlow, Gemini, gateway) and any OpenAI-compatible endpoint (custom `baseURL` + key + model). Picking a platform in "Quick add" pre-fills the endpoint and model name; cloud templates without a key never enter the fallback chain. Keys stay on your machine and are never uploaded. The system prompt is fixed to objective description of historical statistics only.
 
 ## Data & privacy
 
 - Draw records, preferences and simulation results stay **local** (SQLite + JSON / localStorage).
 - In desktop form, data lives under `%APPDATA%\LotteryLab 彩研工作台\`, not in the install directory.
 - No telemetry, no account system, no server-side storage.
+- **Voice** (v1.1.0): speech input and optional read-aloud use the built-in Windows Chinese engine only — offline, no audio uploaded.
+- **Remote access** (v1.1.0): the backend listens on the LAN; a phone on the same Wi-Fi can open a token-protected read-only page. Feishu bot runs over a long connection in direct chat only (read-only, no system commands). Push channels: WeCom robot, ServerChan, generic webhook.
 
 ## Code signing
 

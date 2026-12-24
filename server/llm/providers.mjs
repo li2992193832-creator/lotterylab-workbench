@@ -46,13 +46,14 @@ function normalizeBase(baseURL) {
 /**
  * 拼接 OpenAI 兼容子路径：
  * - 已是完整端点（/chat/completions、/models）直接返回；
- * - baseURL 已带 /v1 后缀（如 https://api.minimax.cn/v1）不再重复追加 /v1；
+ * - baseURL 已带协议版本后缀（/v1、/v4、/openai、/v1beta/openai）不再重复追加 /v1，
+ *   覆盖智谱 /api/paas/v4、Gemini /v1beta/openai 这类非标准前缀；
  * - 裸域名才补 /v1，避免出现 /v1/v1/... 的双重前缀。
  */
 function joinOpenAiPath(baseURL, subPath) {
   const base = normalizeBase(baseURL)
   if (/\/(chat\/completions|models)$/.test(base)) return base
-  if (/\/v1$/.test(base)) return `${base}/${subPath}`
+  if (/\/(v\d+[a-z0-9]*|openai)$/i.test(base)) return `${base}/${subPath}`
   return `${base}/v1/${subPath}`
 }
 

@@ -50,7 +50,7 @@ function builtinProviders() {
       type: 'openai',
       baseURL: 'https://api.minimax.cn/v1',
       apiKey: '',
-      model: 'MiniMax-M3',
+      model: 'MiniMax-Text-01',
       temperature: 0.6,
       priority: 20,
       enabled: false,
@@ -62,13 +62,90 @@ function builtinProviders() {
       type: 'openai',
       baseURL: 'https://api.deepseek.com',
       apiKey: '',
-      model: 'deepseek-flash',
+      model: 'deepseek-chat',
       temperature: 0.6,
       priority: 30,
       enabled: false,
       builtin: true
+    },
+    {
+      key: 'zhipu-glm',
+      name: '智谱 GLM',
+      type: 'openai',
+      baseURL: 'https://open.bigmodel.cn/api/paas/v4',
+      apiKey: '',
+      model: 'glm-4-flash',
+      temperature: 0.6,
+      priority: 40,
+      enabled: false,
+      builtin: true
+    },
+    {
+      key: 'openai-cloud',
+      name: 'OpenAI',
+      type: 'openai',
+      baseURL: 'https://api.openai.com/v1',
+      apiKey: '',
+      model: 'gpt-4o-mini',
+      temperature: 0.6,
+      priority: 50,
+      enabled: false,
+      builtin: true
+    },
+    {
+      key: 'qwen-dashscope',
+      name: '通义千问',
+      type: 'openai',
+      baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+      apiKey: '',
+      model: 'qwen-plus',
+      temperature: 0.6,
+      priority: 60,
+      enabled: false,
+      builtin: true
+    },
+    {
+      key: 'moonshot-kimi',
+      name: 'Kimi（月之暗面）',
+      type: 'openai',
+      baseURL: 'https://api.moonshot.cn/v1',
+      apiKey: '',
+      model: 'moonshot-v1-8k',
+      temperature: 0.6,
+      priority: 70,
+      enabled: false,
+      builtin: true
+    },
+    {
+      key: 'siliconflow',
+      name: '硅基流动',
+      type: 'openai',
+      baseURL: 'https://api.siliconflow.cn/v1',
+      apiKey: '',
+      model: 'Qwen/Qwen2.5-7B-Instruct',
+      temperature: 0.6,
+      priority: 80,
+      enabled: false,
+      builtin: true
+    },
+    {
+      key: 'gemini-openai',
+      name: 'Gemini（兼容口）',
+      type: 'openai',
+      baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai',
+      apiKey: '',
+      model: 'gemini-2.0-flash',
+      temperature: 0.6,
+      priority: 90,
+      enabled: false,
+      builtin: true
     }
   ]
+}
+
+/** 预设模板清单（不含密钥），供前端展示「一键添加」 */
+export function listPresets() {
+  return builtinProviders().map(({ apiKey, ...rest }) => rest)
 }
 
 export function defaultConfig() {

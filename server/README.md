@@ -7,7 +7,7 @@
 
 ## 技术栈
 
-- Node.js ≥ 18（本机验证 v22.23.2）
+- Node.js **≥ 22**（本机验证 v22.23.2；`node:sqlite` 自 Node 22 起内置，18 / 20 不可用）
 - 内置 `node:http` 提供 REST 接口；内置 `node:sqlite` 本地存储（无 npm 原生依赖）
 - 数据源：
   - 福彩官网 `cwl.gov.cn`：双色球 ssq、福彩3D 3d、七乐彩 qlc、快乐8 kl8

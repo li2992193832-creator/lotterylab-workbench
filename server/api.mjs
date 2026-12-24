@@ -12,11 +12,24 @@ import {
   removeProvider,
   setDefaultProvider,
   resolveProvider,
-  sanitizeProvider
+  sanitizeProvider,
+  listPresets
 } from './llm/config.mjs'
 import { listModels } from './llm/providers.mjs'
 import { chatWithFallback } from './llm/router.mjs'
 import { buildContextSummary, buildMessages } from './llm/prompt.mjs'
+import {
+  authorize,
+  isLoopback,
+  loadRemoteConfig,
+  saveRemoteConfig,
+  rotateToken,
+  lanAddresses
+} from './remote/auth.mjs'
+import { renderMobilePage } from './remote/page.mjs'
+import { startFeishu, stopFeishu, feishuState } from './remote/feishu.mjs'
+import { pushNotify } from './remote/notify.mjs'
+import { asrSupported, transcribeWavBase64 } from './voice/asr.mjs'
 
 const JSON_TYPE = 'application/json; charset=utf-8'
 
@@ -29,6 +42,14 @@ function sendJson(res, status, payload) {
     'Access-Control-Allow-Headers': 'Content-Type'
   })
   res.end(body)
+}
+
+function sendHtml(res, status, html) {
+  res.writeHead(status, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'no-store'
+  })
+  res.end(html)
 }
 
 function ok(res, data, msg = 'ok') {
@@ -49,7 +70,7 @@ async function readBody(req) {
     let raw = ''
     req.on('data', (c) => {
       raw += c
-      if (raw.length > 1e6) reject(new Error('body too large'))
+      if (raw.length > 12e6) reject(new Error('body too large'))
     })
     req.on('end', () => {
       if (!raw) return resolve({})
@@ -92,8 +113,111 @@ export async function handleRequest(req, res) {
   const { path, params } = parseUrl(req)
 
   try {
+    /* ---------- 手机端页面（/m） ---------- */
+    if (req.method === 'GET' && (path === '/m' || path === '/m/')) {
+      if (!authorize(req, params)) {
+        return sendHtml(
+          res,
+          401,
+          '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#070b12;color:#e6edf6;font:16px/1.7 sans-serif;padding:40px 24px"><h2 style="color:#ff7a59">需要访问令牌</h2><p>请在电脑端「设置 → 手机与远程」里复制带令牌的完整地址，或直接在地址后面加 ?token=你的令牌。</p></body>'
+        )
+      }
+      return sendHtml(res, 200, renderMobilePage())
+    }
+
+    /* ---------- 统一鉴权：本机回环免校验，其余必须令牌 ---------- */
+    if (!authorize(req, params)) {
+      return fail(res, 401, '未授权：缺少或错误的访问令牌')
+    }
+
     if (req.method === 'GET' && path === '/api/health') {
       return ok(res, { ok: true, time: new Date().toISOString(), service: 'lotterylab-knowledge-base' })
+    }
+
+    if (req.method === 'GET' && path === '/api/voice/info') {
+      return ok(res, { supported: asrSupported(), platform: process.platform })
+    }
+
+    if (req.method === 'POST' && path === '/api/voice/asr') {
+      const body = await readBody(req).catch(() => ({}))
+      if (!body.audio) return fail(res, 400, '缺少音频数据')
+      const text = await transcribeWavBase64(body.audio)
+      return ok(res, { text })
+    }
+
+    /* ---------- 远程与外部通道配置（仅本机可操作） ---------- */
+    if (path.startsWith('/api/remote/')) {
+      if (!isLoopback(req)) return fail(res, 403, '该接口仅允许在本机操作')
+
+      if (req.method === 'GET' && path === '/api/remote/info') {
+        const cfg = loadRemoteConfig()
+        const port = Number(process.env.XC_PORT || 3001)
+        const addresses = lanAddresses()
+        return ok(res, {
+          token: cfg.token,
+          port,
+          allowLan: cfg.allowLan,
+          addresses,
+          links: addresses.map((a) => `http://${a.address}:${port}/m?token=${cfg.token}`),
+          feishu: {
+            enabled: cfg.feishu.enabled,
+            appId: cfg.feishu.appId,
+            hasSecret: !!cfg.feishu.appSecret
+          },
+          notify: {
+            enabled: cfg.notify.enabled,
+            channel: cfg.notify.channel,
+            hasWebhook: !!cfg.notify.webhook
+          }
+        })
+      }
+
+      if (req.method === 'POST' && path === '/api/remote/config') {
+        const body = await readBody(req).catch(() => ({}))
+        const current = loadRemoteConfig()
+        const patch = {}
+        if (typeof body.allowLan === 'boolean') patch.allowLan = body.allowLan
+        if (body.feishu && typeof body.feishu === 'object') {
+          patch.feishu = { ...current.feishu, ...body.feishu }
+        }
+        if (body.notify && typeof body.notify === 'object') {
+          patch.notify = { ...current.notify, ...body.notify }
+        }
+        const cfg = saveRemoteConfig(patch)
+        // 飞书凭据或开关变化后立即重连，省掉用户再点一次
+        if (patch.feishu) startFeishu().catch(() => {})
+        return ok(res, {
+          allowLan: cfg.allowLan,
+          feishu: { enabled: cfg.feishu.enabled, appId: cfg.feishu.appId, hasSecret: !!cfg.feishu.appSecret },
+          notify: { enabled: cfg.notify.enabled, channel: cfg.notify.channel, hasWebhook: !!cfg.notify.webhook }
+        })
+      }
+
+      if (req.method === 'POST' && path === '/api/remote/rotate') {
+        const cfg = rotateToken()
+        return ok(res, { token: cfg.token })
+      }
+
+      if (req.method === 'GET' && path === '/api/remote/feishu/state') {
+        return ok(res, feishuState())
+      }
+
+      if (req.method === 'POST' && path === '/api/remote/feishu/restart') {
+        const st = await startFeishu()
+        return ok(res, st)
+      }
+
+      if (req.method === 'POST' && path === '/api/remote/feishu/stop') {
+        stopFeishu()
+        return ok(res, feishuState())
+      }
+
+      if (req.method === 'POST' && path === '/api/remote/notify/test') {
+        const result = await pushNotify('LotteryLab 测试消息', '在手机收到这条，说明推送通道已通。')
+        return ok(res, result)
+      }
+
+      return fail(res, 404, '接口不存在')
     }
 
     if (req.method === 'GET' && path === '/api/types') {
@@ -140,6 +264,10 @@ export async function handleRequest(req, res) {
     }
 
     /* ---------- 大模型 Provider 配置 ---------- */
+
+    if (req.method === 'GET' && path === '/api/llm/presets') {
+      return ok(res, { presets: listPresets() })
+    }
 
     if (req.method === 'GET' && path === '/api/llm/providers') {
       return ok(res, loadConfig())
